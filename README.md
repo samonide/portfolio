@@ -20,7 +20,7 @@ npm run dev      # http://localhost:3000
 npm run build    # production build -> dist/
 npm run preview  # preview the build
 npm run lint     # tsc --noEmit
-npx tsx --test src/utils/*.test.ts   # unit tests (node:test)
+npm test         # unit tests (node:test via tsx)
 ```
 
 No environment variables or backend needed. Deploy by serving `dist/` as

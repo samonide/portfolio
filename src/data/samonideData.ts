@@ -1,9 +1,4 @@
-export type ProjectCategory =
-  | 'All'
-  | 'Neovim & CLI'
-  | 'Web & Media'
-  | 'Systems & C++'
-  | 'Color & UI';
+export type ProjectCategory = 'All' | 'Neovim & CLI' | 'Color & UI';
 
 export interface ProjectItem {
   id: string;
@@ -20,7 +15,7 @@ export interface ProjectItem {
   bentoSpan: 'hero' | 'wide' | 'standard';
   imagePath?: string;
   imageAlt?: string;
-  visualKind: 'photo' | 'zenith' | 'runner' | 'cftrack' | 'nvim' | 'epl';
+  visualKind: 'photo' | 'zenith' | 'runner';
   githubUrl: string;
   liveUrl?: string;
   architectureSummary: string;
@@ -85,9 +80,6 @@ export const PROFILE = {
   email: 'samonide@fmb.im',
   githubHandle: 'samonide',
   discordHandle: 'samonide',
-  heroImageLight: '/src/assets/images/hero_ink_wanderer_day_1796848975527.jpg',
-  heroImageDark: '/src/assets/images/hero_ink_wanderer_night_1796848977907.jpg',
-  heroImage: '/src/assets/images/hero_ink_wanderer_day_1796848975527.jpg',
   metrics: [
     { kanji: '書', value: '28', label: 'Public repositories on GitHub' },
     { kanji: '墨', value: '1.49M+', label: 'Lines of code committed' },
@@ -140,7 +132,7 @@ export const PROJECTS: ProjectItem[] = [
     stars: 1,
     featured: true,
     bentoSpan: 'standard',
-    imagePath: '/src/assets/images/project_calligraphy_prism_1796847270017.jpg',
+    imagePath: '/images/timesense.jpg',
     imageAlt: 'Carved black suzuri inkstone and smoked optical crystal prism refracting a vermilion beam onto handmade washi paper',
     visualKind: 'photo',
     githubUrl: 'https://github.com/samonide/timesense.nvim',
@@ -176,7 +168,7 @@ export const PROJECTS: ProjectItem[] = [
     stars: 0,
     featured: true,
     bentoSpan: 'standard',
-    imagePath: '/src/assets/images/project_vyn_cli_1796846359209.jpg',
+    imagePath: '/images/vyn-cli.jpg',
     imageAlt: 'Matte black cinema anamorphic lens rings and precision optical aperture blades on slate',
     visualKind: 'photo',
     githubUrl: 'https://github.com/samonide/vyn',

@@ -1,8 +1,0 @@
-{
-  "name": "SAMONIDE — Sajid Montachir",
-  "description": "Portfolio of Sajid Montachir (samonide) — Neovim plugins (runner.nvim, timesense.nvim), FFmpeg CLI tools, Zenith colorscheme, and fast systems work.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}

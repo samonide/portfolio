@@ -3,6 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Apply saved/OS theme before first paint to avoid a light flash.
+      try {
+        var savedTheme = localStorage.getItem('samonide_theme_mode');
+        if (
+          savedTheme === 'dark' ||
+          (!savedTheme && matchMedia('(prefers-color-scheme: dark)').matches)
+        ) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
     <title>SAMONIDE — Sajid Montachir</title>
     <meta
       name="description"

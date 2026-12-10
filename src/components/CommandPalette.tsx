@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Check, Copy, Moon, Search, Sun, X } from 'lucide-react';
 import { PROFILE, PROJECTS, type ProjectItem } from '../data/samonideData';
+import { useDialogTrap } from '../utils/useDialogTrap';
 import type { LabTab } from './InteractiveLab';
 
 interface CommandPaletteProps {
@@ -31,24 +32,34 @@ export function CommandPalette({
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const focusTimerRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  useDialogTrap(containerRef, onClose);
 
   useEffect(() => {
     if (open) {
       setQuery('');
       setCopiedEmail(false);
-      window.setTimeout(() => inputRef.current?.focus(), 20);
+      setActiveIndex(0);
+      focusTimerRef.current = window.setTimeout(() => inputRef.current?.focus(), 20);
     }
   }, [open]);
 
+  useEffect(
+    () => () => {
+      if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    },
+    [],
+  );
+
   useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+    setActiveIndex(0);
+  }, [query]);
 
   const actions = useMemo<PaletteAction[]>(() => {
     const navActions: PaletteAction[] = [
@@ -117,10 +128,11 @@ export function CommandPalette({
           try {
             await navigator.clipboard.writeText(PROFILE.email);
           } catch {
-            // ignore clipboard permissions
+            return;
           }
           setCopiedEmail(true);
-          window.setTimeout(onClose, 600);
+          if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+          closeTimerRef.current = window.setTimeout(onClose, 600);
         },
       },
     ];
@@ -150,6 +162,26 @@ export function CommandPalette({
     );
   }, [actions, query]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (filtered.length === 0) return;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setActiveIndex((prev) => (prev + 1) % filtered.length);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        const item = filtered[Math.min(activeIndex, filtered.length - 1)];
+        void item?.run();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, filtered, activeIndex]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -165,6 +197,8 @@ export function CommandPalette({
           onClick={onClose}
         >
           <motion.div
+            ref={containerRef}
+            tabIndex={-1}
             initial={{ opacity: 0, y: -14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.97 }}
@@ -184,6 +218,11 @@ export function CommandPalette({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Jump to a project, switch Washi/Sumi theme, or open lab..."
+                aria-activedescendant={
+                  filtered.length > 0
+                    ? `palette-item-${filtered[Math.min(activeIndex, filtered.length - 1)].id}`
+                    : undefined
+                }
                 className="w-full bg-transparent text-sm text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:outline-none"
               />
               <button
@@ -202,12 +241,17 @@ export function CommandPalette({
                   No matching commands for “{query}”.
                 </p>
               ) : (
-                filtered.map((item) => (
+                filtered.map((item, index) => (
                   <button
                     key={item.id}
+                    id={`palette-item-${item.id}`}
                     type="button"
                     onClick={item.run}
-                    className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-[var(--bg-surface)]"
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onFocus={() => setActiveIndex(index)}
+                    className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-[var(--bg-surface)] ${
+                      index === activeIndex ? 'bg-[var(--bg-surface)]' : ''
+                    }`}
                   >
                     <div>
                       <p className="text-sm font-medium text-[var(--ink-primary)]">{item.label}</p>

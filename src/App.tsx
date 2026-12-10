@@ -28,7 +28,10 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
-    return 'light';
+    return typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
   });
 
   const isMobile = useIsMobile();

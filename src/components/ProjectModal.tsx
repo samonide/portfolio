@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Copy, ExternalLink, Github, X } from 'lucide-react';
 import type { ProjectItem } from '../data/samonideData';
+import { useDialogTrap } from '../utils/useDialogTrap';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
@@ -10,29 +11,32 @@ interface ProjectModalProps {
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const [copied, setCopied] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const copiedTimerRef = useRef<number | null>(null);
+
+  useDialogTrap(containerRef, onClose);
 
   useEffect(() => {
     setCopied(false);
   }, [project]);
 
-  useEffect(() => {
-    if (!project) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [project, onClose]);
+  useEffect(
+    () => () => {
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    },
+    [],
+  );
 
   const handleCopySnippet = async () => {
     if (!project) return;
     try {
       await navigator.clipboard.writeText(project.snippetCode);
     } catch {
-      // Visual confirmation still updates cleanly
+      return;
     }
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = window.setTimeout(() => setCopied(false), 1800);
   };
 
   return (
@@ -50,6 +54,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           onClick={onClose}
         >
           <motion.div
+            ref={containerRef}
+            tabIndex={-1}
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}

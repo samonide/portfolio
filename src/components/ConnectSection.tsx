@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, Check, Copy, Send } from 'lucide-react';
 import { KANJI_LINKS, PROFILE } from '../data/samonideData';
@@ -15,15 +15,24 @@ export function ConnectSection() {
   const [draft, setDraft] = useState<ContactDraft>({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<Partial<Record<keyof ContactDraft, string>>>({});
   const [sentNotes, setSentNotes] = useState<SentNote[]>([]);
+  const copiedTimerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    },
+    [],
+  );
 
   const handleCopy = async (label: string, value: string) => {
     try {
       await navigator.clipboard.writeText(value);
     } catch {
-      // Visual confirmation still updates cleanly
+      return;
     }
     setCopiedId(label);
-    window.setTimeout(() => setCopiedId(null), 1600);
+    if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = window.setTimeout(() => setCopiedId(null), 1600);
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
