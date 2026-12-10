@@ -2,7 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, Check, Copy, Send } from 'lucide-react';
 import { KANJI_LINKS, PROFILE } from '../data/samonideData';
-import { validateContactDraft, type ContactDraft } from '../utils/portfolioLogic';
+import {
+  buildContactSubmission,
+  validateContactDraft,
+  type ContactDraft,
+} from '../utils/portfolioLogic';
 import { HankoSeal } from './HankoSeal';
 
 export function ConnectSection() {
@@ -40,6 +44,7 @@ export function ConnectSection() {
   // page). The form's action/method remain as a no-JS fallback.
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (sending) return;
     const validation = validateContactDraft(draft);
     if (!validation.valid) {
       setErrors(validation.errors);
@@ -48,19 +53,13 @@ export function ConnectSection() {
     setErrors({});
     setSubmitError(false);
     setSending(true);
+    const honeyField = event.currentTarget.elements.namedItem('_honey');
+    const honeypotValue = honeyField instanceof HTMLInputElement ? honeyField.value : '';
     try {
       const response = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: draft.name.trim(),
-          email: draft.email.trim(),
-          message: draft.message.trim(),
-          _subject: 'New note from samonide.com',
-          _template: 'table',
-          _captcha: 'false',
-          _honeypot: '',
-        }),
+        body: JSON.stringify(buildContactSubmission(draft, honeypotValue)),
       });
       if (!response.ok) throw new Error(`FormSubmit responded ${response.status}`);
       setSentEmail(draft.email.trim());
@@ -202,7 +201,7 @@ export function ConnectSection() {
                 <input type="hidden" name="_next" value={nextUrl} />
                 <input
                   type="text"
-                  name="_honeypot"
+                  name="_honey"
                   tabIndex={-1}
                   autoComplete="off"
                   aria-hidden="true"

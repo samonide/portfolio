@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Check, Copy, Moon, Search, Sun, X } from 'lucide-react';
 import { PROFILE, PROJECTS, type ProjectItem } from '../data/samonideData';
+import { paletteIndexAfterKey } from '../utils/portfolioLogic';
 import { useDialogTrap } from '../utils/useDialogTrap';
 import type { LabTab } from './InteractiveLab';
 
@@ -165,17 +166,16 @@ export function CommandPalette({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (filtered.length === 0) return;
-      if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        setActiveIndex((prev) => (prev + 1) % filtered.length);
-      } else if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
-      } else if (event.key === 'Enter') {
-        event.preventDefault();
-        const item = filtered[Math.min(activeIndex, filtered.length - 1)];
-        void item?.run();
+      // Only drive the palette from the search input. Enter/Tab on a
+      // focused button (e.g. Close) must keep its native behavior.
+      if (event.target !== inputRef.current) return;
+      const next = paletteIndexAfterKey(event.key, activeIndex, filtered.length);
+      if (next === null) return;
+      event.preventDefault();
+      if (event.key === 'Enter') {
+        void filtered[next]?.run();
+      } else {
+        setActiveIndex(next);
       }
     };
     window.addEventListener('keydown', onKeyDown);

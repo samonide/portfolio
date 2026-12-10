@@ -115,3 +115,38 @@ export function validateContactDraft(draft: ContactDraft): ContactValidationResu
     errors,
   };
 }
+
+/**
+ * Next highlighted index for the command palette, or null when the key is
+ * not a navigation key. Enter clamps the active index into range.
+ */
+export function paletteIndexAfterKey(
+  key: string,
+  activeIndex: number,
+  itemCount: number,
+): number | null {
+  if (itemCount <= 0) return null;
+  switch (key) {
+    case 'ArrowDown':
+      return (activeIndex + 1) % itemCount;
+    case 'ArrowUp':
+      return (activeIndex - 1 + itemCount) % itemCount;
+    case 'Enter':
+      return Math.min(Math.max(activeIndex, 0), itemCount - 1);
+    default:
+      return null;
+  }
+}
+
+/** JSON payload sent to FormSubmit's AJAX endpoint for a contact draft. */
+export function buildContactSubmission(draft: ContactDraft, honeypotValue: string) {
+  return {
+    name: draft.name.trim(),
+    email: draft.email.trim(),
+    message: draft.message.trim(),
+    _subject: 'New note from samonide.com',
+    _template: 'table',
+    _captcha: 'false',
+    _honey: honeypotValue,
+  };
+}

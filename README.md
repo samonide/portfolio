@@ -9,6 +9,8 @@ typing test), a ⌘K command palette, and light/dark themes.
 
 ## Run
 
+Prerequisite: Node.js 20.19+ or 22.12+.
+
 ```sh
 npm install
 npm run dev      # http://localhost:3000

@@ -104,6 +104,9 @@ export function useLivingSumiCanvas({
     const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? true;
+        // Restart the loop when scrolled back into view; off-screen the
+        // loop stops instead of rescheduling every frame.
+        if (isVisible) kickRenderRef.current?.(0);
       },
       { threshold: 0.01 },
     );
@@ -503,9 +506,7 @@ export function useLivingSumiCanvas({
       lastDrawTs = now;
 
       if (!isVisible) {
-        if (!prefersReducedMotion && !mobile) {
-          rafId = window.requestAnimationFrame(renderFrame);
-        }
+        // Stop the loop off-screen; the observer restarts it on re-entry.
         return;
       }
       const timeSec = now * 0.001;

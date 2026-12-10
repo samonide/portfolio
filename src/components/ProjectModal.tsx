@@ -11,6 +11,7 @@ interface ProjectModalProps {
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const [copied, setCopied] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const copiedTimerRef = useRef<number | null>(null);
 
@@ -18,6 +19,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
   useEffect(() => {
     setCopied(false);
+    setImgError(false);
   }, [project]);
 
   useEffect(
@@ -87,12 +89,13 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               </button>
             </div>
 
-            {project.imagePath && (
+            {project.imagePath && !imgError && (
               <div className="aspect-[21/9] w-full overflow-hidden border-b border-[var(--line-hairline)] bg-[var(--bg-surface)]">
                 <img
                   src={project.imagePath}
                   alt={project.imageAlt ?? project.title}
                   referrerPolicy="no-referrer"
+                  onError={() => setImgError(true)}
                   className="h-full w-full object-cover object-center"
                 />
               </div>

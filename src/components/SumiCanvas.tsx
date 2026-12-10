@@ -194,12 +194,14 @@ export function SumiCanvas({ theme }: SumiCanvasProps) {
 
     let lastTick = 0;
     const tick = (now: number) => {
+      rafId = 0;
       if (isMobile) return;
       if (isVisible && now - lastTick >= 32) {
         lastTick = now;
         drawFrame();
       }
-      if (!reducedMotion && !isMobile) {
+      // Stop rescheduling off-screen; the observer restarts on re-entry.
+      if (isVisible && !reducedMotion && !isMobile) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
@@ -239,6 +241,9 @@ export function SumiCanvas({ theme }: SumiCanvasProps) {
     const observer = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? true;
+        if (isVisible && !rafId && !reducedMotion && !isMobile) {
+          rafId = window.requestAnimationFrame(tick);
+        }
       },
       { threshold: 0.01 },
     );

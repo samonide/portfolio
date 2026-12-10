@@ -1,5 +1,21 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
+/**
+ * Where Tab should wrap focus inside a dialog, or null to let the browser
+ * move focus naturally. activeIndex is -1 when focus is outside the list.
+ */
+export function resolveTrapIndex(
+  activeIndex: number,
+  shiftKey: boolean,
+  count: number,
+): number | null {
+  if (count <= 0) return null;
+  if (activeIndex < 0) return shiftKey ? count - 1 : 0;
+  if (!shiftKey && activeIndex >= count - 1) return 0;
+  if (shiftKey && activeIndex <= 0) return count - 1;
+  return null;
+}
+
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), ' +
   'select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -43,14 +59,11 @@ export function useDialogTrap<T extends HTMLElement>(
         container.focus();
         return;
       }
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      const activeIndex = items.indexOf(document.activeElement as HTMLElement);
+      const next = resolveTrapIndex(activeIndex, event.shiftKey, items.length);
+      if (next !== null) {
         event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
+        items[next].focus();
       }
     };
 

@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ARCHIVE_REPOS, PROJECTS } from '../data/samonideData';
 import {
+  buildContactSubmission,
   computeTypingMetrics,
   filterArchiveRepos,
   filterProjects,
+  paletteIndexAfterKey,
   validateContactDraft,
 } from './portfolioLogic';
 
@@ -50,4 +52,32 @@ test('validateContactDraft rejects empty or invalid submissions and accepts vali
   });
   assert.equal(valid.valid, true);
   assert.deepEqual(valid.errors, {});
+});
+
+test('paletteIndexAfterKey wraps arrows, clamps Enter, ignores other keys', () => {
+  assert.equal(paletteIndexAfterKey('ArrowDown', 0, 3), 1);
+  assert.equal(paletteIndexAfterKey('ArrowDown', 2, 3), 0);
+  assert.equal(paletteIndexAfterKey('ArrowUp', 0, 3), 2);
+  assert.equal(paletteIndexAfterKey('ArrowUp', 1, 3), 0);
+  assert.equal(paletteIndexAfterKey('Enter', 1, 3), 1);
+  assert.equal(paletteIndexAfterKey('Enter', 9, 3), 2);
+  assert.equal(paletteIndexAfterKey('Enter', -1, 3), 0);
+  assert.equal(paletteIndexAfterKey('a', 1, 3), null);
+  assert.equal(paletteIndexAfterKey('ArrowDown', 0, 0), null);
+});
+
+test('buildContactSubmission trims fields and passes the honeypot value through', () => {
+  const payload = buildContactSubmission(
+    { name: '  Alex Chen ', email: ' alex@example.com ', message: '  hello there world  ' },
+    'bot-filled',
+  );
+  assert.deepEqual(payload, {
+    name: 'Alex Chen',
+    email: 'alex@example.com',
+    message: 'hello there world',
+    _subject: 'New note from samonide.com',
+    _template: 'table',
+    _captcha: 'false',
+    _honey: 'bot-filled',
+  });
 });
