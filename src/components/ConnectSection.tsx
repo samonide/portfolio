@@ -9,7 +9,11 @@ export function ConnectSection() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<ContactDraft>({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<Partial<Record<keyof ContactDraft, string>>>({});
-  // FormSubmit redirects back here after a successful submit.
+  const [sending, setSending] = useState(false);
+  const [sentEmail, setSentEmail] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState(false);
+  // No-JS fallback only: native POST redirects via _next. With JS, the
+  // AJAX endpoint below submits without leaving the page.
   const nextUrl = `${typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : 'https://samonide.com'}#connect`;
   const copiedTimerRef = useRef<number | null>(null);
 
@@ -31,17 +35,41 @@ export function ConnectSection() {
     copiedTimerRef.current = window.setTimeout(() => setCopiedId(null), 1600);
   };
 
-  // Client-side validation only. When valid, the browser performs the
-  // native POST to FormSubmit (see the form's action below) -- do not
-  // preventDefault in that path, or the message is never sent.
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  // Validate, then submit via FormSubmit's AJAX endpoint so the visitor
+  // stays on this page (the classic endpoint redirects to a "Thanks!"
+  // page). The form's action/method remain as a no-JS fallback.
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     const validation = validateContactDraft(draft);
     if (!validation.valid) {
-      event.preventDefault();
       setErrors(validation.errors);
       return;
     }
     setErrors({});
+    setSubmitError(false);
+    setSending(true);
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name: draft.name.trim(),
+          email: draft.email.trim(),
+          message: draft.message.trim(),
+          _subject: 'New note from samonide.com',
+          _template: 'table',
+          _captcha: 'false',
+          _honeypot: '',
+        }),
+      });
+      if (!response.ok) throw new Error(`FormSubmit responded ${response.status}`);
+      setSentEmail(draft.email.trim());
+      setDraft({ name: '', email: '', message: '' });
+    } catch {
+      setSubmitError(true);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -195,6 +223,7 @@ export function ConnectSection() {
                     onChange={(e) => {
                       setDraft((prev) => ({ ...prev, name: e.target.value }));
                       if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                      if (sentEmail) setSentEmail(null);
                     }}
                     placeholder="Sajid / Alex"
                     className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--line-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:border-[var(--vermilion)] focus:outline-none"
@@ -221,6 +250,7 @@ export function ConnectSection() {
                     onChange={(e) => {
                       setDraft((prev) => ({ ...prev, email: e.target.value }));
                       if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                      if (sentEmail) setSentEmail(null);
                     }}
                     placeholder="you@domain.com"
                     className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--line-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:border-[var(--vermilion)] focus:outline-none"
@@ -247,6 +277,7 @@ export function ConnectSection() {
                     onChange={(e) => {
                       setDraft((prev) => ({ ...prev, message: e.target.value }));
                       if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
+                      if (sentEmail) setSentEmail(null);
                     }}
                     placeholder="Tell me what you're building or working on..."
                     className="mt-1.5 w-full resize-y rounded-lg border border-[var(--line-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:border-[var(--vermilion)] focus:outline-none"
@@ -260,14 +291,34 @@ export function ConnectSection() {
 
                 <motion.button
                   type="submit"
+                  disabled={sending}
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.98 }}
-                  className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[var(--vermilion)] px-5 py-2.5 text-sm font-semibold text-[#FAF7F1] transition-colors duration-150 hover:bg-[var(--vermilion-hover)]"
+                  className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[var(--vermilion)] px-5 py-2.5 text-sm font-semibold text-[#FAF7F1] transition-colors duration-150 hover:bg-[var(--vermilion-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
-                  Send message
+                  {sending ? 'Sending…' : 'Send message'}
                 </motion.button>
               </form>
+
+              {sentEmail && (
+                <p
+                  role="status"
+                  data-testid="contact-sent"
+                  className="mt-4 text-sm font-medium text-[var(--vermilion)]"
+                >
+                  Message sent — thank you. I'll reply to {sentEmail}.
+                </p>
+              )}
+              {submitError && (
+                <p role="alert" className="mt-4 text-sm text-[var(--vermilion)]">
+                  Couldn't send just now. Please email me directly at{' '}
+                  <a href={`mailto:${PROFILE.email}`} className="underline underline-offset-4">
+                    {PROFILE.email}
+                  </a>
+                  .
+                </p>
+              )}
             </div>
           </motion.div>
         </div>
