@@ -5,16 +5,12 @@ import { KANJI_LINKS, PROFILE } from '../data/samonideData';
 import { validateContactDraft, type ContactDraft } from '../utils/portfolioLogic';
 import { HankoSeal } from './HankoSeal';
 
-interface SentNote extends ContactDraft {
-  id: string;
-  sentAt: string;
-}
-
 export function ConnectSection() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<ContactDraft>({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<Partial<Record<keyof ContactDraft, string>>>({});
-  const [sentNotes, setSentNotes] = useState<SentNote[]>([]);
+  // FormSubmit redirects back here after a successful submit.
+  const nextUrl = `${typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : 'https://samonide.com'}#connect`;
   const copiedTimerRef = useRef<number | null>(null);
 
   useEffect(
@@ -35,24 +31,17 @@ export function ConnectSection() {
     copiedTimerRef.current = window.setTimeout(() => setCopiedId(null), 1600);
   };
 
+  // Client-side validation only. When valid, the browser performs the
+  // native POST to FormSubmit (see the form's action below) -- do not
+  // preventDefault in that path, or the message is never sent.
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
     const validation = validateContactDraft(draft);
     if (!validation.valid) {
+      event.preventDefault();
       setErrors(validation.errors);
       return;
     }
-
     setErrors({});
-    const note: SentNote = {
-      id: `${Date.now()}`,
-      name: draft.name.trim(),
-      email: draft.email.trim(),
-      message: draft.message.trim(),
-      sentAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-    setSentNotes((prev) => [note, ...prev]);
-    setDraft({ name: '', email: '', message: '' });
   };
 
   return (
@@ -172,7 +161,25 @@ export function ConnectSection() {
                 <HankoSeal characters={['信', '印']} size="sm" label="Restamp message seal" />
               </div>
 
-              <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+              <form
+                action={`https://formsubmit.co/${PROFILE.email}`}
+                method="POST"
+                onSubmit={handleSubmit}
+                noValidate
+                className="mt-6 space-y-4"
+              >
+                <input type="hidden" name="_subject" value="New note from samonide.com" />
+                <input type="hidden" name="_template" value="table" />
+                <input type="hidden" name="_captcha" value="false" />
+                <input type="hidden" name="_next" value={nextUrl} />
+                <input
+                  type="text"
+                  name="_honeypot"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{ display: 'none' }}
+                />
                 <div>
                   <label
                     htmlFor="contact-name"
@@ -261,32 +268,6 @@ export function ConnectSection() {
                   Send message
                 </motion.button>
               </form>
-
-              {sentNotes.length > 0 && (
-                <div
-                  role="status"
-                  data-testid="sent-notes-list"
-                  className="mt-6 space-y-3 border-t border-[var(--line-hairline)] pt-5"
-                >
-                  <p className="text-xs font-semibold text-[var(--vermilion)]">
-                    Note queued ({sentNotes.length}) — ready to follow up via {PROFILE.email}
-                  </p>
-                  {sentNotes.map((note) => (
-                    <div
-                      key={note.id}
-                      className="rounded-lg border border-[var(--line-hairline)] bg-[var(--bg-surface)] p-3.5 text-xs"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-[var(--ink-muted)]">
-                        <span className="font-semibold text-[var(--ink-primary)]">
-                          {note.name} ({note.email})
-                        </span>
-                        <span className="font-mono tabular-nums">{note.sentAt}</span>
-                      </div>
-                      <p className="mt-1.5 text-[var(--ink-secondary)]">{note.message}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           </motion.div>
         </div>

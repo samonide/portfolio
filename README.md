@@ -35,6 +35,7 @@ static files.
 
 ## Note
 
-The contact form is front-end only: it validates input and shows the note
-locally, but does not send it anywhere. Use the email/links in the
-Connect section to reach out.
+The contact form validates input, then posts to
+[FormSubmit](https://formsubmit.co), which emails the note to the address
+in `PROFILE.email`. First submission requires a one-time activation click
+in that inbox.
