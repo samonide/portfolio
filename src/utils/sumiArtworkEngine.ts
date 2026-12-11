@@ -1,4 +1,5 @@
 export type ArtworkMode = 'brush' | 'ripple' | 'wind';
+export type KoiSchemeId = 'rokusho' | 'dusk' | 'aurora' | 'rose' | 'ocean' | 'forest';
 
 export interface RgbColor {
   r: number;
@@ -42,6 +43,16 @@ export interface DriftParticle {
   phase: number;
 }
 
+export interface Raindrop {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  length: number;
+  alpha: number;
+  targetWaterY: number;
+}
+
 export interface KoiSegment {
   x: number;
   y: number;
@@ -49,6 +60,7 @@ export interface KoiSegment {
 
 export interface KoiFish {
   id: string;
+  schemeId: KoiSchemeId;
   x: number; // normalized 0..1
   y: number; // normalized water y (0.64..0.95)
   angle: number;
@@ -58,7 +70,12 @@ export interface KoiFish {
   targetY: number;
   phase: number;
   size: number;
-  variant: 'vermilion' | 'sumi';
+  bodyDay: string;
+  bodyNight: string;
+  finDay: string;
+  finNight: string;
+  hoverOffsetX: number;
+  hoverOffsetY: number;
   segments: KoiSegment[];
 }
 
@@ -155,42 +172,158 @@ export function generateMountainRidge(
 }
 
 export function createInitialKoi(): KoiFish[] {
-  const makeSegments = (x: number, y: number, count = 8): KoiSegment[] =>
+  const makeSegments = (x: number, y: number, angle: number, count = 8): KoiSegment[] =>
     Array.from({ length: count }, (_, idx) => ({
-      x: x - idx * 0.012,
-      y,
+      x: x - Math.cos(angle) * idx * 0.011,
+      y: y - Math.sin(angle) * idx * 0.011,
     }));
 
   return [
     {
-      id: 'koi-vermilion',
-      x: 0.34,
-      y: 0.78,
-      angle: 0.2,
-      speed: 0.055,
-      baseSpeed: 0.055,
+      id: 'koi-rokusho',
+      schemeId: 'rokusho',
+      x: 0.28,
+      y: 0.75,
+      angle: 0.18,
+      speed: 0.052,
+      baseSpeed: 0.052,
       targetX: 0.72,
-      targetY: 0.84,
+      targetY: 0.82,
       phase: 0,
-      size: 1,
-      variant: 'vermilion',
-      segments: makeSegments(0.34, 0.78),
+      size: 1.0,
+      bodyDay: '#0B6E5E',
+      bodyNight: '#2DD4B5',
+      finDay: '#B3822C',
+      finNight: '#E0AD53',
+      hoverOffsetX: -0.07,
+      hoverOffsetY: -0.02,
+      segments: makeSegments(0.28, 0.75, 0.18),
     },
     {
-      id: 'koi-sumi',
-      x: 0.68,
-      y: 0.87,
-      angle: Math.PI - 0.3,
+      id: 'koi-dusk',
+      schemeId: 'dusk',
+      x: 0.72,
+      y: 0.84,
+      angle: Math.PI - 0.24,
       speed: 0.048,
       baseSpeed: 0.048,
-      targetX: 0.26,
+      targetX: 0.24,
+      targetY: 0.77,
+      phase: 1.4,
+      size: 0.94,
+      bodyDay: '#6C53C9',
+      bodyNight: '#BBA6F7',
+      finDay: '#4C82D8',
+      finNight: '#89B4FA',
+      hoverOffsetX: 0.07,
+      hoverOffsetY: 0.03,
+      segments: makeSegments(0.72, 0.84, Math.PI - 0.24),
+    },
+    {
+      id: 'koi-rose',
+      schemeId: 'rose',
+      x: 0.46,
+      y: 0.89,
+      angle: -0.25,
+      speed: 0.05,
+      baseSpeed: 0.05,
+      targetX: 0.82,
+      targetY: 0.74,
+      phase: 2.8,
+      size: 0.9,
+      bodyDay: '#C24D74',
+      bodyNight: '#E89AB0',
+      finDay: '#8D6BB8',
+      finNight: '#C4A7E7',
+      hoverOffsetX: -0.03,
+      hoverOffsetY: 0.06,
+      segments: makeSegments(0.46, 0.89, -0.25),
+    },
+    {
+      id: 'koi-aurora',
+      schemeId: 'aurora',
+      x: 0.82,
+      y: 0.73,
+      angle: Math.PI + 0.22,
+      speed: 0.054,
+      baseSpeed: 0.054,
+      targetX: 0.34,
+      targetY: 0.88,
+      phase: 4.1,
+      size: 0.86,
+      bodyDay: '#0E8F98',
+      bodyNight: '#64DFDF',
+      finDay: '#D16C9E',
+      finNight: '#F0A6CA',
+      hoverOffsetX: 0.09,
+      hoverOffsetY: -0.04,
+      segments: makeSegments(0.82, 0.73, Math.PI + 0.22),
+    },
+    {
+      id: 'koi-ocean',
+      schemeId: 'ocean',
+      x: 0.18,
+      y: 0.87,
+      angle: 0.08,
+      speed: 0.046,
+      baseSpeed: 0.046,
+      targetX: 0.64,
       targetY: 0.76,
-      phase: 2.3,
+      phase: 5.2,
       size: 0.88,
-      variant: 'sumi',
-      segments: makeSegments(0.68, 0.87),
+      bodyDay: '#166FA8',
+      bodyNight: '#5CE1E6',
+      finDay: '#4299E1',
+      finNight: '#7CC6FE',
+      hoverOffsetX: -0.1,
+      hoverOffsetY: 0.04,
+      segments: makeSegments(0.18, 0.87, 0.08),
+    },
+    {
+      id: 'koi-forest',
+      schemeId: 'forest',
+      x: 0.58,
+      y: 0.74,
+      angle: 2.85,
+      speed: 0.044,
+      baseSpeed: 0.044,
+      targetX: 0.18,
+      targetY: 0.86,
+      phase: 6.4,
+      size: 0.84,
+      bodyDay: '#3B7A4A',
+      bodyNight: '#A7D49B',
+      finDay: '#5FA27A',
+      finNight: '#88C9A1',
+      hoverOffsetX: 0.03,
+      hoverOffsetY: -0.06,
+      segments: makeSegments(0.58, 0.74, 2.85),
     },
   ];
+}
+
+/**
+ * Hit-tests a normalized canvas point against all koi spine segments, returning the
+ * closest fish within hitRadius (or null if none was double-clicked).
+ */
+export function findKoiAtPoint(
+  koiList: KoiFish[],
+  nx: number,
+  ny: number,
+  hitRadius = 0.085,
+): KoiFish | null {
+  let closest: KoiFish | null = null;
+  let bestDist = hitRadius;
+  for (const fish of koiList) {
+    for (const seg of fish.segments) {
+      const dist = Math.hypot(seg.x - nx, seg.y - ny);
+      if (dist < bestDist) {
+        bestDist = dist;
+        closest = fish;
+      }
+    }
+  }
+  return closest;
 }
 
 export function stepKoiFish(
@@ -209,26 +342,22 @@ export function stepKoiFish(
 
   if (pointerInWater) {
     if (scatterPulse) {
-      // Dart away playfully from a water click
       const awayX = koi.x - pointer.x;
       const awayY = koi.y - pointer.y;
-      targetX = clamp(koi.x + Math.sign(awayX || 1) * 0.28, 0.14, 0.86);
-      targetY = clamp(koi.y + Math.sign(awayY || 1) * 0.12, waterLineY + 0.06, 0.93);
-      desiredSpeed = koi.baseSpeed * 2.1;
+      targetX = clamp(koi.x + Math.sign(awayX || 1) * 0.26, 0.12, 0.88);
+      targetY = clamp(koi.y + Math.sign(awayY || 1) * 0.11, waterLineY + 0.05, 0.93);
+      desiredSpeed = koi.baseSpeed * 2.05;
     } else {
-      // Swim curiously near cursor in the lake
-      const offset = koi.variant === 'vermilion' ? -0.05 : 0.06;
-      targetX = clamp(pointer.x + offset, 0.12, 0.88);
-      targetY = clamp(pointer.y + (koi.variant === 'vermilion' ? 0.02 : -0.03), waterLineY + 0.05, 0.93);
-      desiredSpeed = koi.baseSpeed * 1.45;
+      targetX = clamp(pointer.x + koi.hoverOffsetX, 0.1, 0.9);
+      targetY = clamp(pointer.y + koi.hoverOffsetY, waterLineY + 0.05, 0.93);
+      desiredSpeed = koi.baseSpeed * 1.4;
     }
   } else {
     const distToTarget = Math.hypot(targetX - koi.x, targetY - koi.y);
     if (distToTarget < 0.06) {
-      // Deterministic graceful figure-8 patrol
       const nextPhase = koi.phase + 1.7;
-      targetX = 0.5 + Math.cos(nextPhase * 0.85) * 0.34;
-      targetY = waterLineY + 0.12 + (Math.sin(nextPhase * 1.4) * 0.5 + 0.5) * 0.16;
+      targetX = 0.5 + Math.cos(nextPhase * 0.85) * 0.36;
+      targetY = waterLineY + 0.08 + (Math.sin(nextPhase * 1.4) * 0.5 + 0.5) * 0.22;
     }
   }
 
@@ -246,7 +375,6 @@ export function stepKoiFish(
   const nextX = clamp(koi.x + Math.cos(moveAngle) * nextSpeed * safeDt, 0.08, 0.92);
   const nextY = clamp(koi.y + Math.sin(moveAngle) * nextSpeed * safeDt, waterLineY + 0.05, 0.94);
 
-  // Articulated spine follow kinematics
   const segmentSpacing = 0.013 * koi.size;
   const nextSegments: KoiSegment[] = [{ x: nextX, y: nextY }];
   for (let i = 1; i < koi.segments.length; i++) {
@@ -380,4 +508,63 @@ export function createInitialBirds(): InkBird[] {
     { x: 0.27, y: 0.275, speed: 0.019, scale: 0.78, flapPhase: 1.6 },
     { x: 0.17, y: 0.29, speed: 0.02, scale: 0.65, flapPhase: 2.9 },
   ];
+}
+
+export function createInitialRain(count = 44, waterLineY = 0.635): Raindrop[] {
+  const drops: Raindrop[] = [];
+  for (let i = 0; i < count; i++) {
+    const ratio = (i + 0.5) / count;
+    drops.push({
+      x: (ratio * 1.73) % 1,
+      y: (ratio * 1.29) % 0.95,
+      vx: -0.14 - (i % 3) * 0.03,
+      vy: 0.95 + (i % 5) * 0.14,
+      length: 0.032 + (i % 4) * 0.009,
+      alpha: 0.18 + (i % 4) * 0.08,
+      targetWaterY: waterLineY + 0.03 + ((i * 19) % 28) / 100,
+    });
+  }
+  return drops;
+}
+
+export function stepRain(
+  drops: Raindrop[],
+  dt: number,
+  waterLineY = 0.635,
+): { drops: Raindrop[]; splashes: { x: number; y: number }[] } {
+  const safeDt = clamp(dt, 0.001, 0.05);
+  const splashes: { x: number; y: number }[] = [];
+
+  const nextDrops = drops.map((d, idx) => {
+    let nx = d.x + d.vx * safeDt;
+    let ny = d.y + d.vy * safeDt;
+
+    if (ny >= d.targetWaterY) {
+      if (idx % 3 === 0) {
+        splashes.push({ x: clamp(nx, 0.06, 0.94), y: clamp(d.targetWaterY, waterLineY + 0.02, 0.95) });
+      }
+      ny = -0.05 - ((idx * 13) % 15) / 100;
+      nx = (nx + 0.31 + (idx % 7) * 0.09) % 1.08;
+    }
+    if (nx < -0.08) nx += 1.16;
+
+    return { ...d, x: nx, y: ny };
+  });
+
+  return { drops: nextDrops, splashes };
+}
+
+export function stepSkyInkStrokes(strokes: InkStroke[], dt: number): InkStroke[] {
+  const safeDt = clamp(dt, 0.001, 0.05);
+  const decay = safeDt * 0.26;
+  const remaining: InkStroke[] = [];
+  for (const stroke of strokes) {
+    const nextPoints = stroke.points
+      .map((pt) => ({ ...pt, life: pt.life - decay }))
+      .filter((pt) => pt.life > 0.02);
+    if (nextPoints.length > 1) {
+      remaining.push({ ...stroke, points: nextPoints });
+    }
+  }
+  return remaining;
 }

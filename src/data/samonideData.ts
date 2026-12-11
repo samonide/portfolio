@@ -57,6 +57,8 @@ export interface CraftPillar {
   title: string;
   summary: string;
   details: string[];
+  snippetLabel: string;
+  snippetCode: string;
 }
 
 export interface ArchiveRepo {
@@ -345,6 +347,18 @@ export const CRAFT_PILLARS: CraftPillar[] = [
     summary:
       'Daily-driving Arch Linux under Niri and Hyprland. Every visual token across shell, terminal, and editor reacts dynamically to Caelestia wallpaper color extraction.',
     details: ['Arch Linux', 'Niri & Hyprland WM', 'Caelestia Dynamic Theming', 'Transparent Terminals'],
+    snippetLabel: '~/.config/niri/config.kdl',
+    snippetCode: `layout {
+  gaps 10
+  center-focused-column "never"
+  focus-ring { width 1.5; active-color "#2dd4b5"; }
+}
+binds {
+  Mod+Return { spawn "kitty"; }
+  Mod+Space  { spawn "caelestia" "launcher"; }
+  Mod+H      { focus-column-left; }
+  Mod+L      { focus-column-right; }
+}`,
   },
   {
     kanji: '二',
@@ -353,6 +367,12 @@ export const CRAFT_PILLARS: CraftPillar[] = [
     summary:
       'Hand-built plain lazy.nvim architecture with 51 pinned plugins — zero third-party distros. Engineered for C++ speed with void-register deletes, instant test runners, and inline Big-O telemetry.',
     details: ['Neovim 0.11+ & Lua', 'timesense.nvim & runner.nvim', 'Treesitter & Shared Mason LSP', 'Space Leader & Flash Jump'],
+    snippetLabel: '~/.config/nvim/lua/core/keymaps.lua',
+    snippetCode: `-- Keep system clipboard pristine on delete/change
+vim.keymap.set({ "n", "v" }, "d", '"_d', { desc = "Void delete" })
+vim.keymap.set("n", "<leader>cr", "<cmd>RunnerCompileRun<cr>")
+vim.keymap.set("n", "<leader>ci", "<cmd>RunnerInputFile<cr>")
+vim.keymap.set("n", "<leader>ts", "<cmd>TimesenseToggle<cr>")`,
   },
   {
     kanji: '三',
@@ -361,6 +381,11 @@ export const CRAFT_PILLARS: CraftPillar[] = [
     summary:
       'Preference for software that runs natively on your machine with zero bloat, zero trackers, and sharp latency budgets — from C++ ciphers and FFmpeg pipelines to local Whisper subtitling.',
     details: ['C++ / C / Python / TypeScript', 'Currently exploring Rust & Go', 'FFmpeg & Hardware Encoders', 'Embedded Arduino C++'],
+    snippetLabel: 'vyn · GPU transcode recipe',
+    snippetCode: `# Zero-reencode container swap vs. hardware VAAPI encode
+vyn remux capture.mkv --to mp4
+vyn encode raw.mov --preset cinema --hw vaapi --audio opus
+g++ -std=c++23 -O2 -Wall -Wextra solution.cpp -o main && ./main < input.txt`,
   },
   {
     kanji: '四',
@@ -369,6 +394,15 @@ export const CRAFT_PILLARS: CraftPillar[] = [
     summary:
       'Touch-typing obsessive on Monkeytype and occasional algorithmic problem solver — turning keyboard muscle memory and low-latency habits into cleaner everyday tools.',
     details: ['Touch Typing & Vim Motions', 'Data Structures & C++', 'Bengali & English (Mandarin next)', 'Monkeytype & Keyboard Champ'],
+    snippetLabel: 'cp_template.hpp · fast I/O',
+    snippetCode: `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+  ios::sync_with_stdio(false);
+  cin.tie(nullptr);
+  // Segment tree, Dijkstra, DSU — zero friction under the clock
+}`,
   },
 ];
 

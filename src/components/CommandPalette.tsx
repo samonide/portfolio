@@ -1,15 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Check, Copy, Moon, Search, Sun, X } from 'lucide-react';
+import { ArrowRight, Check, Copy, Moon, RotateCcw, Search, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { PROFILE, PROJECTS, type ProjectItem } from '../data/samonideData';
-import { paletteIndexAfterKey } from '../utils/portfolioLogic';
+import { paletteIndexAfterKey, parseVimCommand } from '../utils/portfolioLogic';
 import { useDialogTrap } from '../utils/useDialogTrap';
 import type { LabTab } from './InteractiveLab';
 
 interface CommandPaletteProps {
   open: boolean;
+  initialQuery?: string;
   theme: 'light' | 'dark';
+  soundEnabled: boolean;
+  hasCustomAccent: boolean;
+  onSetTheme: (next: 'light' | 'dark') => void;
   onToggleTheme: () => void;
+  onToggleSound: () => void;
+  onResetAccent: () => void;
   onClose: () => void;
   onSelectProject: (project: ProjectItem) => void;
   onJumpLab: (tab: LabTab) => void;
@@ -25,34 +31,43 @@ interface PaletteAction {
 
 export function CommandPalette({
   open,
+  initialQuery = '',
   theme,
+  soundEnabled,
+  hasCustomAccent,
+  onSetTheme,
   onToggleTheme,
+  onToggleSound,
+  onResetAccent,
   onClose,
   onSelectProject,
   onJumpLab,
 }: CommandPaletteProps) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const focusTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
 
   useDialogTrap(containerRef, onClose);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (open) {
-      setQuery('');
+      setQuery(initialQuery);
       setCopiedEmail(false);
       setActiveIndex(0);
-      focusTimerRef.current = window.setTimeout(() => inputRef.current?.focus(), 20);
+      const el = inputRef.current;
+      if (el) {
+        el.focus();
+        const len = initialQuery.length;
+        el.setSelectionRange(len, len);
+      }
     }
-  }, [open]);
+  }, [open, initialQuery]);
 
   useEffect(
     () => () => {
-      if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
       if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
     },
     [],
@@ -61,6 +76,36 @@ export function CommandPalette({
   useEffect(() => {
     setActiveIndex(0);
   }, [query]);
+
+  const vimMatch = useMemo(() => parseVimCommand(query), [query]);
+
+  const runVimAction = () => {
+    if (!vimMatch) return false;
+    switch (vimMatch.type) {
+      case 'theme':
+        onSetTheme(vimMatch.value);
+        break;
+      case 'sound':
+        onToggleSound();
+        break;
+      case 'navigate':
+        if (vimMatch.target === 'top') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          document.getElementById(vimMatch.target)?.scrollIntoView({ behavior: 'smooth' });
+        }
+        break;
+      case 'lab':
+        onJumpLab(vimMatch.tab);
+        document.getElementById('lab')?.scrollIntoView({ behavior: 'smooth' });
+        break;
+      case 'reset-accent':
+        onResetAccent();
+        break;
+    }
+    onClose();
+    return true;
+  };
 
   const actions = useMemo<PaletteAction[]>(() => {
     const navActions: PaletteAction[] = [
@@ -71,17 +116,41 @@ export function CommandPalette({
           theme === 'light'
             ? 'Switch to Sumi Night (夜 · Dark Mode)'
             : 'Switch to Washi Day (昼 · Light Mode)',
-        meta: theme === 'light' ? '夜 Sumi' : '昼 Washi',
+        meta: theme === 'light' ? ':dark' : ':light',
         run: () => {
           onToggleTheme();
           onClose();
         },
       },
       {
+        id: 'toggle-sound',
+        group: 'Sanctuary Audio',
+        label: soundEnabled ? 'Mute Pentatonic Zen Chimes' : 'Enable Pentatonic Zen Chimes',
+        meta: ':sound',
+        run: () => {
+          onToggleSound();
+          onClose();
+        },
+      },
+      ...(hasCustomAccent
+        ? [
+            {
+              id: 'reset-accent',
+              group: 'Appearance',
+              label: 'Reset Accent to Rokushō Verdigris',
+              meta: ':reset',
+              run: () => {
+                onResetAccent();
+                onClose();
+              },
+            },
+          ]
+        : []),
+      {
         id: 'nav-work',
         group: 'Navigate',
         label: 'Selected Work',
-        meta: '作品選集',
+        meta: ':work',
         run: () => {
           onClose();
           document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
@@ -91,7 +160,7 @@ export function CommandPalette({
         id: 'nav-lab-zenith',
         group: 'Interactive Lab',
         label: 'Open Zenith 8-Variant Colorscheme Studio',
-        meta: 'VS Code Themes',
+        meta: ':zenith',
         run: () => {
           onJumpLab('zenith');
           onClose();
@@ -102,7 +171,7 @@ export function CommandPalette({
         id: 'nav-lab-timesense',
         group: 'Interactive Lab',
         label: 'Launch Timesense.nvim Complexity Analyzer',
-        meta: 'C++ Big-O',
+        meta: ':timesense',
         run: () => {
           onJumpLab('timesense');
           onClose();
@@ -113,11 +182,21 @@ export function CommandPalette({
         id: 'nav-lab-typing',
         group: 'Interactive Lab',
         label: 'Open Typing Speed Lab',
-        meta: 'WPM Lab',
+        meta: ':typing',
         run: () => {
           onJumpLab('typing');
           onClose();
           document.getElementById('lab')?.scrollIntoView({ behavior: 'smooth' });
+        },
+      },
+      {
+        id: 'nav-craft',
+        group: 'Navigate',
+        label: 'Environment & Dotfiles Blueprints',
+        meta: ':craft',
+        run: () => {
+          onClose();
+          document.getElementById('craft')?.scrollIntoView({ behavior: 'smooth' });
         },
       },
       {
@@ -150,37 +229,47 @@ export function CommandPalette({
     }));
 
     return [...navActions, ...projectActions];
-  }, [copiedEmail, onClose, onJumpLab, onSelectProject, onToggleTheme, theme]);
+  }, [
+    copiedEmail,
+    hasCustomAccent,
+    onClose,
+    onJumpLab,
+    onResetAccent,
+    onSelectProject,
+    onToggleSound,
+    onToggleTheme,
+    soundEnabled,
+    theme,
+  ]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return actions;
+    if (!q || q === ':') return actions;
+    const cleanQ = q.startsWith(':') ? q.slice(1) : q;
     return actions.filter(
       (a) =>
-        a.label.toLowerCase().includes(q) ||
+        a.label.toLowerCase().includes(cleanQ) ||
         a.meta.toLowerCase().includes(q) ||
-        a.group.toLowerCase().includes(q),
+        a.meta.toLowerCase().includes(cleanQ) ||
+        a.group.toLowerCase().includes(cleanQ),
     );
   }, [actions, query]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      // Only drive the palette from the search input. Enter/Tab on a
-      // focused button (e.g. Close) must keep its native behavior.
-      if (event.target !== inputRef.current) return;
-      const next = paletteIndexAfterKey(event.key, activeIndex, filtered.length);
-      if (next === null) return;
+  const handleInputKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter' && vimMatch) {
       event.preventDefault();
-      if (event.key === 'Enter') {
-        void filtered[next]?.run();
-      } else {
-        setActiveIndex(next);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, filtered, activeIndex]);
+      runVimAction();
+      return;
+    }
+    const next = paletteIndexAfterKey(event.key, activeIndex, filtered.length);
+    if (next === null) return;
+    event.preventDefault();
+    if (event.key === 'Enter') {
+      void filtered[next]?.run();
+    } else {
+      setActiveIndex(next);
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -209,21 +298,23 @@ export function CommandPalette({
             <div className="flex items-center gap-3 border-b border-[var(--line-hairline)] px-4 py-3">
               <Search className="h-4 w-4 text-[var(--ink-muted)]" aria-hidden="true" />
               <label htmlFor="command-palette-input" className="sr-only">
-                Jump to project, lab module, theme, or action
+                Jump to project, lab module, theme, or Vim command
               </label>
               <input
                 ref={inputRef}
                 id="command-palette-input"
                 type="text"
+                autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to a project, switch Washi/Sumi theme, or open lab..."
+                onKeyDown={handleInputKeyDown}
+                placeholder="Search or type :dark, :light, :work, :zenith, :typing..."
                 aria-activedescendant={
                   filtered.length > 0
                     ? `palette-item-${filtered[Math.min(activeIndex, filtered.length - 1)].id}`
                     : undefined
                 }
-                className="w-full bg-transparent text-sm text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:outline-none"
+                className="w-full bg-transparent font-mono text-sm text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:outline-none"
               />
               <button
                 type="button"
@@ -235,10 +326,17 @@ export function CommandPalette({
               </button>
             </div>
 
+            {vimMatch && (
+              <div className="flex items-center justify-between border-b border-[var(--line-hairline)] bg-[var(--accent-soft)] px-4 py-2 font-mono text-xs text-[var(--accent)]">
+                <span>Press Enter to run {query.trim()}</span>
+                <span>ex mode</span>
+              </div>
+            )}
+
             <div className="max-h-80 overflow-y-auto p-2">
-              {filtered.length === 0 ? (
+              {filtered.length === 0 && !vimMatch ? (
                 <p className="px-3 py-8 text-center text-xs text-[var(--ink-muted)]">
-                  No matching commands for “{query}”.
+                  No matching commands for “{query}”. Try :dark, :light, :work, or :zenith.
                 </p>
               ) : (
                 filtered.map((item, index) => (
@@ -261,13 +359,21 @@ export function CommandPalette({
                       <span>{item.meta}</span>
                       {item.id === 'toggle-theme' ? (
                         theme === 'light' ? (
-                          <Moon className="h-3.5 w-3.5 text-[var(--vermilion)]" />
+                          <Moon className="h-3.5 w-3.5 text-[var(--accent)]" />
                         ) : (
-                          <Sun className="h-3.5 w-3.5 text-[var(--vermilion)]" />
+                          <Sun className="h-3.5 w-3.5 text-[var(--accent)]" />
                         )
+                      ) : item.id === 'toggle-sound' ? (
+                        soundEnabled ? (
+                          <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        ) : (
+                          <VolumeX className="h-3.5 w-3.5" />
+                        )
+                      ) : item.id === 'reset-accent' ? (
+                        <RotateCcw className="h-3.5 w-3.5 text-[var(--accent)]" />
                       ) : item.id === 'copy-email' ? (
                         copiedEmail ? (
-                          <Check className="h-3.5 w-3.5 text-[var(--vermilion)]" />
+                          <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
                         ) : (
                           <Copy className="h-3.5 w-3.5" />
                         )

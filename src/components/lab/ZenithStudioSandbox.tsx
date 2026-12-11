@@ -2,13 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Check, Copy } from 'lucide-react';
 import { ZENITH_VARIANTS, type ZenithVariant } from '../../data/samonideData';
+import { useIsMobile } from '../../utils/useIsMobile';
 
 interface ZenithStudioSandboxProps {
   selectedVariant: ZenithVariant;
+  activeSiteSchemeId: string;
   onSelectVariant: (variant: ZenithVariant) => void;
 }
 
-export function ZenithStudioSandbox({ selectedVariant, onSelectVariant }: ZenithStudioSandboxProps) {
+export function ZenithStudioSandbox({
+  selectedVariant,
+  activeSiteSchemeId,
+  onSelectVariant,
+}: ZenithStudioSandboxProps) {
+  const isMobile = useIsMobile();
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
   const copiedTimerRef = useRef<number | null>(null);
 
@@ -49,18 +56,20 @@ export function ZenithStudioSandbox({ selectedVariant, onSelectVariant }: Zenith
             Zenith 8-Variant Colorscheme Studio
           </h3>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Switch between all 8 published VS Code variants and copy any calibrated hex token.
+            {isMobile
+              ? 'Swipe through all 8 published VS Code palettes to inspect live syntax tokens.'
+              : 'Click any VS Code variant to tint this site — click the active variant again to restore the primary scheme.'}
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => handleCopy('ext install TheSamonide.zenith-theme')}
-          className="inline-flex min-h-[42px] max-w-full cursor-pointer items-center gap-2 self-start overflow-x-auto rounded-md border border-[var(--line-strong)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono text-xs text-[var(--ink-primary)] whitespace-nowrap transition-colors hover:border-[var(--vermilion)] sm:min-h-[40px]"
+          className="inline-flex min-h-[42px] max-w-full cursor-pointer items-center gap-2 self-start overflow-x-auto rounded-md border border-[var(--line-strong)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono text-xs text-[var(--ink-primary)] whitespace-nowrap transition-colors hover:border-[var(--accent)] sm:min-h-[40px]"
         >
           {copiedHex === 'ext install TheSamonide.zenith-theme' ? (
             <>
-              <Check className="h-3.5 w-3.5 text-[var(--vermilion)]" />
+              <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>Copied install command</span>
             </>
           ) : (
@@ -72,26 +81,30 @@ export function ZenithStudioSandbox({ selectedVariant, onSelectVariant }: Zenith
         </button>
       </div>
 
-      {/* 8 Variant Selector Buttons */}
+      {/* 8 Variant Selector Buttons — horizontal snap ribbon on mobile, clean grid on tablet/desktop */}
       <div
         role="group"
         aria-label="Zenith colorscheme variants"
-        className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8"
+        className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-4 sm:overflow-visible sm:pb-0 lg:grid-cols-8"
       >
         {ZENITH_VARIANTS.map((variant) => {
-          const active = selectedVariant.id === variant.id;
+          const isLiveOnSite = !isMobile && activeSiteSchemeId === variant.id;
+          const isPreviewed = selectedVariant.id === variant.id;
+          const isHighlighted = isMobile ? isPreviewed : isLiveOnSite;
           return (
             <motion.button
               key={variant.id}
               type="button"
               whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.97 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => onSelectVariant(variant)}
-              aria-pressed={active}
-              className={`flex cursor-pointer flex-col items-start rounded-lg border p-3 text-left transition-colors ${
-                active
-                  ? 'border-[var(--vermilion)] bg-[var(--vermilion-soft)]'
-                  : 'border-[var(--line-hairline)] bg-[var(--bg-surface)] hover:border-[var(--line-strong)]'
+              aria-pressed={isHighlighted}
+              className={`flex min-w-[104px] shrink-0 snap-start cursor-pointer flex-col items-start rounded-lg border p-3 text-left transition-colors sm:min-w-0 ${
+                isHighlighted
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                  : isPreviewed
+                    ? 'border-[var(--line-strong)] bg-[var(--bg-surface)]'
+                    : 'border-[var(--line-hairline)] bg-[var(--bg-surface)] hover:border-[var(--line-strong)]'
               }`}
             >
               <div className="flex items-center gap-1.5">
@@ -178,7 +191,7 @@ export function ZenithStudioSandbox({ selectedVariant, onSelectVariant }: Zenith
                 type="button"
                 onClick={() => handleCopy(swatch.hex)}
                 aria-label={`Copy ${swatch.label} color ${swatch.hex}`}
-                className="flex cursor-pointer flex-col justify-between rounded-xl border border-[var(--line-hairline)] bg-[var(--bg-surface)] p-3 text-left transition-colors hover:border-[var(--vermilion)]"
+                className="flex cursor-pointer flex-col justify-between rounded-xl border border-[var(--line-hairline)] bg-[var(--bg-surface)] p-3 text-left transition-colors hover:border-[var(--accent)]"
               >
                 <div
                   className="h-7 w-full rounded-md border border-black/15 dark:border-white/10"

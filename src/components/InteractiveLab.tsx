@@ -1,21 +1,29 @@
-import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ZENITH_VARIANTS, type ZenithVariant } from '../data/samonideData';
+import type { ZenithVariant } from '../data/samonideData';
 import { TimesenseSandbox } from './lab/TimesenseSandbox';
 import { ZenithStudioSandbox } from './lab/ZenithStudioSandbox';
 import { TypingSpeedSandbox } from './lab/TypingSpeedSandbox';
+import { ZenBrushRule, ZenSectionBackdrop } from './ZenSectionBackdrop';
 
 export type LabTab = 'timesense' | 'zenith' | 'typing';
 
 interface InteractiveLabProps {
   activeTab: LabTab;
   onTabChange: (tab: LabTab) => void;
+  selectedZenithVariant: ZenithVariant;
+  activeSiteSchemeId: string;
+  onSelectZenithVariant: (variant: ZenithVariant) => void;
+  onTriggerCyberpunk: () => void;
 }
 
-export function InteractiveLab({ activeTab, onTabChange }: InteractiveLabProps) {
-  const [selectedZenithVariant, setSelectedZenithVariant] = useState<ZenithVariant>(
-    ZENITH_VARIANTS[0],
-  );
+export function InteractiveLab({
+  activeTab,
+  onTabChange,
+  selectedZenithVariant,
+  activeSiteSchemeId,
+  onSelectZenithVariant,
+  onTriggerCyberpunk,
+}: InteractiveLabProps) {
   const tabs: { id: LabTab; label: string }[] = [
     { id: 'zenith', label: 'Zenith Studio' },
     { id: 'timesense', label: 'Timesense.nvim' },
@@ -25,13 +33,14 @@ export function InteractiveLab({ activeTab, onTabChange }: InteractiveLabProps) 
   return (
     <section
       id="lab"
-      className="scroll-mt-20 border-b border-[var(--line-hairline)] bg-[var(--bg-surface)]/45 py-16 lg:py-20"
+      className="relative scroll-mt-20 overflow-hidden border-b border-[var(--line-hairline)] bg-[var(--bg-surface)]/45 py-16 lg:py-20"
     >
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+      <ZenSectionBackdrop kanji="技" />
+      <div className="relative z-10 mx-auto max-w-[1200px] px-5 sm:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-medium text-[var(--ink-muted)]">
-              <span className="font-jp font-semibold text-[var(--vermilion)]">二 · 技藝工坊</span>
+              <span className="font-jp font-semibold text-[var(--accent)]">二 · 技藝工坊</span>
               <span className="mx-2" aria-hidden="true">·</span>
               Interactive Lab
             </p>
@@ -74,7 +83,15 @@ export function InteractiveLab({ activeTab, onTabChange }: InteractiveLabProps) 
           </div>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-2xl border border-[var(--line-hairline)] bg-[var(--bg-elevated)] p-4 sm:mt-8 sm:p-8">
+        <ZenBrushRule className="mt-5" />
+
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-6 overflow-hidden rounded-2xl border border-[var(--line-hairline)] bg-[var(--bg-elevated)] p-4 sm:mt-8 sm:p-8"
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -86,19 +103,22 @@ export function InteractiveLab({ activeTab, onTabChange }: InteractiveLabProps) 
               {activeTab === 'timesense' && (
                 <TimesenseSandbox
                   variant={selectedZenithVariant}
-                  onSelectVariant={setSelectedZenithVariant}
+                  onSelectVariant={onSelectZenithVariant}
                 />
               )}
               {activeTab === 'zenith' && (
                 <ZenithStudioSandbox
                   selectedVariant={selectedZenithVariant}
-                  onSelectVariant={setSelectedZenithVariant}
+                  activeSiteSchemeId={activeSiteSchemeId}
+                  onSelectVariant={onSelectZenithVariant}
                 />
               )}
-              {activeTab === 'typing' && <TypingSpeedSandbox />}
+              {activeTab === 'typing' && (
+                <TypingSpeedSandbox onTriggerCyberpunk={onTriggerCyberpunk} />
+              )}
             </motion.div>
           </AnimatePresence>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

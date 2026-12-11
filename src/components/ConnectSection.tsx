@@ -8,6 +8,7 @@ import {
   type ContactDraft,
 } from '../utils/portfolioLogic';
 import { HankoSeal } from './HankoSeal';
+import { ZenBrushRule, ZenSectionBackdrop } from './ZenSectionBackdrop';
 
 export function ConnectSection() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -72,8 +73,12 @@ export function ConnectSection() {
   };
 
   return (
-    <section id="connect" className="scroll-mt-20 py-16 lg:py-20 washi-texture">
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+    <section
+      id="connect"
+      className="relative scroll-mt-20 overflow-hidden py-16 pb-24 lg:py-20 washi-texture"
+    >
+      <ZenSectionBackdrop kanji="縁" />
+      <div className="relative z-10 mx-auto max-w-[1200px] px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Left Column: Silk-Curtain Kanji Link Directory honoring samonide.com */}
           <div className="lg:col-span-6">
@@ -89,14 +94,19 @@ export function ConnectSection() {
               Direct channels carried over from samonide.com — open to systems tooling, open-source
               collaboration, and engineering roles.
             </p>
+            <ZenBrushRule className="mt-5" />
 
             <nav
               aria-label="External social profiles"
-              className="mt-8 divide-y divide-[var(--line-hairline)] border-y border-[var(--line-hairline)]"
+              className="mt-6 divide-y divide-[var(--line-hairline)] border-y border-[var(--line-hairline)]"
             >
-              {KANJI_LINKS.map((item) => (
-                <div
+              {KANJI_LINKS.map((item, idx) => (
+                <motion.div
                   key={item.label}
+                  initial={{ opacity: 0, x: -12 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.42, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
                   className="group relative flex items-center justify-between gap-4 overflow-hidden px-2 py-4 transition-colors"
                 >
                   {/* Sliding silk vermilion ink-wash hover sweep */}
@@ -154,7 +164,7 @@ export function ConnectSection() {
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </a>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </nav>
           </div>
@@ -293,7 +303,7 @@ export function ConnectSection() {
                   disabled={sending}
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.98 }}
-                  className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[var(--vermilion)] px-5 py-2.5 text-sm font-semibold text-[#FAF7F1] transition-colors duration-150 hover:bg-[var(--vermilion-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-colors duration-150 hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
                   {sending ? 'Sending…' : 'Send message'}

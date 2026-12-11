@@ -81,3 +81,41 @@ test('buildContactSubmission trims fields and passes the honeypot value through'
     _honey: 'bot-filled',
   });
 });
+
+test('parseVimCommand resolves valid ex commands and rejects removed/unknown inputs', async () => {
+  const { parseVimCommand } = await import('./portfolioLogic');
+  assert.deepEqual(parseVimCommand(':dark'), { type: 'theme', value: 'dark' });
+  assert.deepEqual(parseVimCommand(':washi'), { type: 'theme', value: 'light' });
+  assert.deepEqual(parseVimCommand(':zenith'), { type: 'lab', tab: 'zenith' });
+  assert.deepEqual(parseVimCommand(':sound'), { type: 'sound', value: 'toggle' });
+  assert.deepEqual(parseVimCommand(':reset'), { type: 'reset-accent' });
+  assert.equal(parseVimCommand(':lanterns'), null);
+  assert.equal(parseVimCommand(':rain'), null);
+  assert.equal(parseVimCommand('dark'), null);
+  assert.equal(parseVimCommand(':unknown'), null);
+});
+
+test('isCyberpunkTrigger matches cyberpunk regardless of case and whitespace', async () => {
+  const { isCyberpunkTrigger } = await import('./portfolioLogic');
+  assert.equal(isCyberpunkTrigger('cyberpunk'), true);
+  assert.equal(isCyberpunkTrigger('  CyBeRpUnK  '), true);
+  assert.equal(isCyberpunkTrigger('cyber'), false);
+  assert.equal(isCyberpunkTrigger(''), false);
+});
+
+test('toggleZenithSiteScheme applies clicked variant and restores rokusho when re-clicked', async () => {
+  const { toggleZenithSiteScheme } = await import('./portfolioLogic');
+  assert.equal(toggleZenithSiteScheme('rokusho', 'dusk'), 'dusk');
+  assert.equal(toggleZenithSiteScheme('dusk', 'aurora'), 'aurora');
+  assert.equal(toggleZenithSiteScheme('aurora', 'aurora'), 'rokusho');
+  assert.equal(toggleZenithSiteScheme('matrix', 'rose'), 'rose');
+});
+
+test('computeAccentInk picks dark ink on luminous accents and light ink on deep accents', async () => {
+  const { computeAccentInk } = await import('./portfolioLogic');
+  assert.equal(computeAccentInk('#0B6E5E'), '#F7FAF9');
+  assert.equal(computeAccentInk('#2DD4B5'), '#071311');
+  assert.equal(computeAccentInk('#64DFDF'), '#071311');
+  assert.equal(computeAccentInk('#1D5FD6'), '#F7FAF9');
+});
+

@@ -1,11 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { RotateCcw } from 'lucide-react';
 import { TYPING_PASSAGES } from '../../data/samonideData';
-import { computeTypingMetrics } from '../../utils/portfolioLogic';
+import { computeTypingMetrics, isCyberpunkTrigger } from '../../utils/portfolioLogic';
+import { useIsMobile } from '../../utils/useIsMobile';
 
 const PERSONAL_BEST_KEY = 'samonide_typing_best_wpm';
 
-export function TypingSpeedSandbox() {
+interface TypingSpeedSandboxProps {
+  onTriggerCyberpunk?: () => void;
+}
+
+export function TypingSpeedSandbox({ onTriggerCyberpunk }: TypingSpeedSandboxProps) {
+  const isMobile = useIsMobile();
   const [passageIdx, setPassageIdx] = useState(0);
   const [durationSec, setDurationSec] = useState<15 | 30>(30);
   const [typed, setTyped] = useState('');
@@ -79,6 +85,17 @@ export function TypingSpeedSandbox() {
   };
 
   const remainingSec = Math.max(0, durationSec - elapsedSec);
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && !isMobile && isCyberpunkTrigger(typed)) {
+      e.preventDefault();
+      setTyped('');
+      setStartedAt(null);
+      setElapsedSec(0);
+      setFinished(false);
+      onTriggerCyberpunk?.();
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -203,6 +220,7 @@ export function TypingSpeedSandbox() {
             type="text"
             value={typed}
             onChange={(e) => handleChange(e.target.value)}
+            onKeyDown={handleKeyDown}
             disabled={finished}
             placeholder={
               finished

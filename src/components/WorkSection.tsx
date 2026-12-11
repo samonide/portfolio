@@ -9,6 +9,7 @@ import {
 } from '../data/samonideData';
 import { filterProjects } from '../utils/portfolioLogic';
 import { TiltCard } from './TiltCard';
+import { ZenBrushRule, ZenSectionBackdrop } from './ZenSectionBackdrop';
 
 interface WorkSectionProps {
   onSelectProject: (project: ProjectItem) => void;
@@ -77,17 +78,17 @@ function ProjectVisualPreview({ project }: { project: ProjectItem }) {
     <div className="flex h-full w-full flex-col justify-between bg-[#131316] p-4 font-mono text-xs text-[#F4F1EA]">
       <div className="flex items-center justify-between border-b border-white/10 pb-2 text-[11px] text-[#9A968E]">
         <span>runner.nvim · floating terminal</span>
-        <span className="text-[#E53E30]">g++ -O2</span>
+        <span className="text-[#2DD4B5]">g++ -O2</span>
       </div>
       <div className="my-1.5 space-y-1 text-[11.5px] leading-relaxed">
         <p className="text-[#9E9A92]">$ runner execute solution.cpp &lt; input.txt</p>
-        <p className="text-[#F4F1EA]">[1/3] sample_01.in   4ms   passed</p>
-        <p className="text-[#F4F1EA]">[2/3] sample_02.in   6ms   passed</p>
-        <p className="text-[#F4F1EA]">[3/3] edge_max.in   11ms   passed</p>
+        <p className="text-[#F1F5F4] transition-colors duration-200 group-hover:text-[#52E4C9]">[1/3] sample_01.in   4ms   passed</p>
+        <p className="text-[#F1F5F4] transition-colors duration-300 group-hover:text-[#52E4C9]">[2/3] sample_02.in   6ms   passed</p>
+        <p className="text-[#F1F5F4] transition-colors duration-500 group-hover:text-[#52E4C9]">[3/3] edge_max.in   11ms   passed</p>
       </div>
       <div className="flex items-center justify-between text-[11px] text-[#8A867E]">
         <span>25+ languages · auto-cleanup buffer</span>
-        <span className="tabular-nums">0 errors</span>
+        <span className="tabular-nums text-[#2DD4B5]/90">0 errors</span>
       </div>
     </div>
   );
@@ -98,8 +99,12 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
   const visibleProjects = filterProjects(PROJECTS, activeCategory);
 
   return (
-    <section id="work" className="scroll-mt-20 border-b border-[var(--line-hairline)] py-16 lg:py-20">
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+    <section
+      id="work"
+      className="relative scroll-mt-20 overflow-hidden border-b border-[var(--line-hairline)] py-16 lg:py-20"
+    >
+      <ZenSectionBackdrop kanji="作" />
+      <div className="relative z-10 mx-auto max-w-[1200px] px-5 sm:px-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-medium text-[var(--ink-muted)]">
@@ -147,14 +152,7 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
           </div>
         </div>
 
-        <motion.div
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          style={{ transformOrigin: 'left' }}
-          className="mt-5 h-[1px] w-full bg-[var(--line-hairline)]"
-        />
+        <ZenBrushRule className="mt-5" />
 
         <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--ink-muted)]">
           <p className="tabular-nums">
@@ -183,21 +181,21 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
               <motion.div
                 key={project.id}
                 layout
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 18, scale: 0.985 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
-                viewport={{ once: true, amount: 0.08 }}
+                viewport={{ once: true, amount: 0.1 }}
                 transition={{
-                  duration: 0.4,
-                  delay: index * 0.05,
-                  ease: [0.16, 1, 0.3, 1],
+                  duration: 0.5,
+                  delay: index * 0.06,
+                  ease: [0.22, 1, 0.36, 1],
                 }}
                 className="flex"
               >
                 <TiltCard
                   onClick={() => onSelectProject(project)}
                   ariaLabel={`Inspect ${project.title} case study`}
-                  className="group flex w-full cursor-pointer flex-col overflow-hidden rounded-xl border border-[var(--line-hairline)] bg-[var(--bg-elevated)] text-left transition-colors duration-200 hover:border-[var(--vermilion)]/60"
+                  className="group flex w-full cursor-pointer flex-col overflow-hidden rounded-xl border border-[var(--line-hairline)] bg-[var(--bg-elevated)] text-left transition-[border-color,transform] duration-200 active:scale-[0.985] hover:border-[var(--vermilion)]/60"
                 >
                   {/* Compact Visual Container */}
                   <div className="relative h-[175px] w-full overflow-hidden border-b border-[var(--line-hairline)] sm:h-[188px]">

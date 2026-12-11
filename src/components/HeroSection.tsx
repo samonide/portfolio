@@ -1,12 +1,19 @@
-import { motion } from 'motion/react';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowDownRight, Command, Terminal } from 'lucide-react';
 import { PROFILE } from '../data/samonideData';
+import type { KoiSchemeId } from '../utils/sumiArtworkEngine';
 import { HankoSeal } from './HankoSeal';
 import { LivingSumiArtwork } from './LivingSumiArtwork';
 import { SumiCanvas } from './SumiCanvas';
 
 interface HeroSectionProps {
   theme: 'light' | 'dark';
+  matrixMode: boolean;
+  accentHex: string | null;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
+  onSelectKoiScheme: (schemeId: KoiSchemeId, origin: { x: number; y: number }) => void;
   onOpenCommandPalette: () => void;
 }
 
@@ -27,26 +34,48 @@ const MARQUEE_ITEMS = [
 
 export function HeroSection({
   theme,
+  matrixMode,
+  accentHex,
+  soundEnabled,
+  onToggleSound,
+  onSelectKoiScheme,
   onOpenCommandPalette,
 }: HeroSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const artworkParallaxY = useTransform(scrollYProgress, [0, 1], [0, 26]);
+
   return (
     <section
       id="top"
+      ref={sectionRef}
       className="relative overflow-hidden border-b border-[var(--line-hairline)] washi-texture"
     >
-      <SumiCanvas theme={theme} />
+      <SumiCanvas theme={theme} matrixMode={matrixMode} accentHex={accentHex} />
 
-      <div className="relative z-10 mx-auto max-w-[1200px] px-5 pt-6 pb-8 sm:px-8 lg:pt-12 lg:pb-14">
+      <div className="relative z-10 mx-auto max-w-[1200px] px-5 pt-5 pb-8 sm:px-8 sm:pt-6 lg:pt-12 lg:pb-14">
         {/* Top Identity Strip */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line-hairline)] pb-3.5 sm:mb-7 sm:pb-4">
+        <div className="mb-5 flex items-center justify-between gap-3 border-b border-[var(--line-hairline)] pb-3.5 sm:mb-7 sm:pb-4">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[var(--ink-muted)]">
             <span className="font-semibold text-[var(--ink-primary)]">{PROFILE.fullName}</span>
             <span aria-hidden="true">·</span>
             <span>{PROFILE.location}</span>
             <span aria-hidden="true">·</span>
-            <span className="font-jp font-semibold text-[var(--vermilion)]">
+            <span className="font-jp font-semibold text-[var(--accent)]">
               {PROFILE.mottoCalligraphy}
             </span>
+          </div>
+
+          <div className="shrink-0 sm:hidden">
+            <HankoSeal
+              characters={['墨', '印']}
+              size="sm"
+              soundEnabled={soundEnabled}
+              label="Samonide craftsman mineral seal"
+            />
           </div>
         </div>
 
@@ -57,7 +86,12 @@ export function HeroSection({
             <div>
               <div className="flex items-start gap-4 sm:gap-5">
                 <div className="hidden pt-2 sm:block">
-                  <HankoSeal characters={['墨', '印']} label="Restamp Samonide cinnabar seal" />
+                  <HankoSeal
+                    characters={['墨', '印']}
+                    cycleable
+                    soundEnabled={soundEnabled}
+                    label="Cycle Samonide craftsman mineral seal"
+                  />
                 </div>
 
                 <h1 className="font-display text-[clamp(2.35rem,4.4vw,4.1rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ink-primary)]">
@@ -101,7 +135,7 @@ export function HeroSection({
                 href="#work"
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.97 }}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-md bg-[var(--vermilion)] px-6 py-3 text-sm font-semibold text-[#FAF7F1] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[var(--vermilion-hover)] sm:w-auto"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-md bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--accent-ink)] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[var(--accent-hover)] sm:w-auto"
               >
                 Explore selected work
                 <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
@@ -111,9 +145,9 @@ export function HeroSection({
                 href="#lab"
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.97 }}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[var(--line-strong)] bg-[var(--bg-elevated)] px-5 py-3 text-sm font-medium text-[var(--ink-primary)] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-[var(--vermilion)] sm:w-auto"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[var(--line-strong)] bg-[var(--bg-elevated)] px-5 py-3 text-sm font-medium text-[var(--ink-primary)] whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-[var(--accent)] sm:w-auto"
               >
-                <Terminal className="h-4 w-4 text-[var(--vermilion)]" aria-hidden="true" />
+                <Terminal className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                 Open interactive lab
               </motion.a>
 
@@ -128,25 +162,42 @@ export function HeroSection({
                 <kbd className="rounded border border-[var(--line-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">
                   ⌘K
                 </kbd>
+                <kbd className="rounded border border-[var(--line-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">
+                  :
+                </kbd>
               </button>
             </motion.div>
           </div>
 
           {/* Right Interactive Generative Sumi-e Living Ink Sanctuary */}
-          <LivingSumiArtwork theme={theme} />
+          <motion.div
+            style={{ y: artworkParallaxY }}
+            className="flex flex-col will-change-transform lg:col-span-5"
+          >
+            <LivingSumiArtwork
+              theme={theme}
+              matrixMode={matrixMode}
+              accentHex={accentHex}
+              soundEnabled={soundEnabled}
+              onToggleSound={onToggleSound}
+              onSelectKoiScheme={onSelectKoiScheme}
+            />
+          </motion.div>
         </div>
 
         {/* Animated Full-Width Quantitative Strip Below Hero Split */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-8 grid grid-cols-2 gap-4 border-t border-[var(--line-hairline)] pt-6 sm:mt-12 sm:gap-8 sm:pt-8 lg:grid-cols-4"
-        >
-          {PROFILE.metrics.map((metric) => (
-            <div key={metric.label} className="py-1.5 pr-2 sm:py-2 sm:pr-4">
+        <div className="mt-8 grid grid-cols-2 gap-4 border-t border-[var(--line-hairline)] pt-6 sm:mt-12 sm:gap-8 sm:pt-8 lg:grid-cols-4">
+          {PROFILE.metrics.map((metric, idx) => (
+            <motion.div
+              key={metric.label}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.48, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+              className="py-1.5 pr-2 sm:py-2 sm:pr-4"
+            >
               <div className="flex items-baseline gap-2.5">
-                <span className="font-jp text-sm font-semibold text-[var(--vermilion)]">
+                <span className="font-jp text-sm font-semibold text-[var(--accent)]">
                   {metric.kanji}
                 </span>
                 <p className="font-display text-2xl font-bold tracking-tight tabular-nums text-[var(--ink-primary)] sm:text-3xl">
@@ -154,15 +205,15 @@ export function HeroSection({
                 </p>
               </div>
               <p className="mt-1 text-xs leading-snug text-[var(--ink-muted)]">{metric.label}</p>
-            </div>
+            </motion.div>
           ))}
-        </motion.div>
+        </div>
       </div>
 
       {/* Bilingual Japanese/English Editorial Marquee Divider */}
       <div
         aria-hidden="true"
-        className="overflow-x-auto border-t border-[var(--line-hairline)] bg-[var(--bg-surface)] py-3 md:overflow-hidden md:py-3.5"
+        className="overflow-hidden border-t border-[var(--line-hairline)] bg-[var(--bg-surface)] py-3 md:py-3.5"
       >
         <div className="animate-marquee">
           {[0, 1].map((dup) => (
@@ -175,7 +226,7 @@ export function HeroSection({
                   key={`${dup}-${item.en}`}
                   className="flex items-center gap-3 whitespace-nowrap"
                 >
-                  <span className="font-jp font-semibold text-[var(--vermilion)]">{item.jp}</span>
+                  <span className="font-jp font-semibold text-[var(--accent)]">{item.jp}</span>
                   <span>{item.en}</span>
                   <span className="ml-5 text-[var(--line-strong)]">/</span>
                 </span>

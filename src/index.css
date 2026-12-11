@@ -9,35 +9,101 @@
 }
 
 :root {
-  --bg-canvas: #f4f0e8;
-  --bg-surface: #ece6db;
-  --bg-elevated: #faf7f1;
-  --bg-code: #141312;
-  --ink-primary: #12110f;
-  --ink-secondary: #4a463f;
-  --ink-muted: #686258;
-  --line-hairline: rgba(18, 17, 15, 0.13);
-  --line-strong: rgba(18, 17, 15, 0.28);
-  --vermilion: #c6281e;
-  --vermilion-hover: #a61e15;
-  --vermilion-soft: rgba(198, 40, 30, 0.09);
-  --grain-dot: rgba(18, 17, 15, 0.045);
+  /* Echizen Porcelain White — subtle cool mineral off-white */
+  --bg-canvas: #f7f8f7;
+  --bg-surface: #eef1f0;
+  --bg-elevated: #fcfdfd;
+  --bg-code: #0f1415;
+  --ink-primary: #111516;
+  --ink-secondary: #434d4f;
+  --ink-muted: #647072;
+  --line-hairline: rgba(17, 21, 22, 0.1);
+  --line-strong: rgba(17, 21, 22, 0.24);
+  /* Rokushō (緑青) — Mineral Copper-Patina Verdigris */
+  --accent: #0b6e5e;
+  --accent-hover: #075447;
+  --accent-soft: rgba(11, 110, 94, 0.085);
+  --accent-ink: #f7faf9;
+  --kintsugi: #b3822c;
+  /* Legacy token aliases mapped to Rokushō accent for seamless live overrides */
+  --vermilion: var(--accent);
+  --vermilion-hover: var(--accent-hover);
+  --vermilion-soft: var(--accent-soft);
+  --grain-dot: rgba(17, 21, 22, 0.032);
 }
 
 .dark {
-  --bg-canvas: #08080a;
-  --bg-surface: #101014;
-  --bg-elevated: #17171d;
-  --bg-code: #060608;
-  --ink-primary: #f4f1ea;
-  --ink-secondary: #b1aba0;
-  --ink-muted: #8f897f;
-  --line-hairline: rgba(244, 241, 234, 0.11);
-  --line-strong: rgba(244, 241, 234, 0.26);
-  --vermilion: #e53e30;
-  --vermilion-hover: #f25244;
-  --vermilion-soft: rgba(229, 62, 48, 0.13);
-  --grain-dot: rgba(244, 241, 234, 0.035);
+  /* Obsidian Sumi Ink Night */
+  --bg-canvas: #07090b;
+  --bg-surface: #0e1316;
+  --bg-elevated: #141b1f;
+  --bg-code: #05080a;
+  --ink-primary: #f1f5f4;
+  --ink-secondary: #a5b2b0;
+  --ink-muted: #7d8c8a;
+  --line-hairline: rgba(241, 245, 244, 0.1);
+  --line-strong: rgba(241, 245, 244, 0.24);
+  /* Luminous Mineral Verdigris */
+  --accent: #2dd4b5;
+  --accent-hover: #52e4c9;
+  --accent-soft: rgba(45, 212, 181, 0.13);
+  --accent-ink: #041a16;
+  --kintsugi: #e0ad53;
+  --vermilion: var(--accent);
+  --vermilion-hover: var(--accent-hover);
+  --vermilion-soft: var(--accent-soft);
+  --grain-dot: rgba(241, 245, 244, 0.028);
+}
+
+.matrix {
+  /* Hidden Matrix Cyberpunk Override — Phosphor Green on Pitch Obsidian */
+  --bg-canvas: #020402;
+  --bg-surface: #050c05;
+  --bg-elevated: #081308;
+  --bg-code: #010301;
+  --ink-primary: #c9ffd4;
+  --ink-secondary: #5fd67a;
+  --ink-muted: #2d8741;
+  --line-hairline: rgba(0, 255, 65, 0.16);
+  --line-strong: rgba(0, 255, 65, 0.42);
+  --accent: #00ff41;
+  --accent-hover: #4dff7a;
+  --accent-soft: rgba(0, 255, 65, 0.14);
+  --accent-ink: #021a06;
+  --kintsugi: #00ff41;
+  --vermilion: var(--accent);
+  --vermilion-hover: var(--accent-hover);
+  --vermilion-soft: var(--accent-soft);
+  --grain-dot: rgba(0, 255, 65, 0.055);
+  --font-display: var(--font-mono);
+}
+
+.matrix h1,
+.matrix h2 {
+  text-shadow: 0 0 18px rgba(0, 255, 65, 0.24);
+}
+
+.matrix-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 255, 65, 0.032) 0px,
+    rgba(0, 255, 65, 0.032) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+@keyframes matrix-glitch-shake {
+  0% { transform: translate(0, 0) skewX(0deg); filter: none; }
+  18% { transform: translate(-4px, 1px) skewX(-2deg); filter: hue-rotate(45deg) contrast(1.3); }
+  36% { transform: translate(5px, -2px) skewX(3deg); filter: saturate(1.8) contrast(1.4); }
+  54% { transform: translate(-3px, 2px) skewX(-1.5deg); filter: hue-rotate(-30deg) brightness(1.15); }
+  72% { transform: translate(2px, -1px) skewX(1deg); filter: contrast(1.15); }
+  100% { transform: translate(0, 0) skewX(0deg); filter: none; }
+}
+
+.matrix-glitch-shake {
+  animation: matrix-glitch-shake 420ms steps(2, end) both;
 }
 
 @layer base {
@@ -57,8 +123,8 @@
   }
 
   ::selection {
-    background-color: var(--vermilion);
-    color: #faf7f1;
+    background-color: var(--accent);
+    color: var(--accent-ink);
   }
 
   h1, h2, h3, h4 {
@@ -67,9 +133,24 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--vermilion);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+}
+
+/* Native View Transitions API circular ink-bloom wipe */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
 }
 
 .font-jp {
@@ -99,9 +180,19 @@
   }
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .animate-marquee {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: marquee-scroll 34s linear infinite;
 }
 
@@ -111,7 +202,7 @@
 
 @media (max-width: 767px) {
   .animate-marquee {
-    animation: none;
+    animation-duration: 44s;
   }
 }
 

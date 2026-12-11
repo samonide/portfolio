@@ -150,3 +150,90 @@ export function buildContactSubmission(draft: ContactDraft, honeypotValue: strin
     _honey: honeypotValue,
   };
 }
+
+export type VimCommandAction =
+  | { type: 'theme'; value: 'light' | 'dark' }
+  | { type: 'sound'; value: 'toggle' }
+  | { type: 'navigate'; target: 'top' | 'work' | 'lab' | 'craft' | 'connect' }
+  | { type: 'lab'; tab: 'zenith' | 'timesense' | 'typing' }
+  | { type: 'reset-accent' };
+
+/**
+ * Parses Neovim-style ex commands typed into the command palette (e.g. ":dark", ":work", ":zenith").
+ */
+export function parseVimCommand(raw: string): VimCommandAction | null {
+  const trimmed = raw.trim().toLowerCase();
+  if (!trimmed.startsWith(':')) return null;
+  const cmd = trimmed.slice(1).trim();
+  switch (cmd) {
+    case 'dark':
+    case 'sumi':
+    case 'night':
+      return { type: 'theme', value: 'dark' };
+    case 'light':
+    case 'washi':
+    case 'day':
+      return { type: 'theme', value: 'light' };
+    case 'sound':
+    case 'chime':
+    case 'mute':
+      return { type: 'sound', value: 'toggle' };
+    case 'top':
+    case 'home':
+      return { type: 'navigate', target: 'top' };
+    case 'work':
+    case 'projects':
+      return { type: 'navigate', target: 'work' };
+    case 'lab':
+      return { type: 'navigate', target: 'lab' };
+    case 'craft':
+    case 'dotfiles':
+      return { type: 'navigate', target: 'craft' };
+    case 'connect':
+    case 'contact':
+      return { type: 'navigate', target: 'connect' };
+    case 'zenith':
+      return { type: 'lab', tab: 'zenith' };
+    case 'timesense':
+      return { type: 'lab', tab: 'timesense' };
+    case 'typing':
+    case 'wpm':
+      return { type: 'lab', tab: 'typing' };
+    case 'reset':
+    case 'rokusho':
+      return { type: 'reset-accent' };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Detects the hidden "cyberpunk" override trigger in the Typing Speed sandbox.
+ */
+export function isCyberpunkTrigger(raw: string): boolean {
+  return raw.trim().toLowerCase() === 'cyberpunk';
+}
+
+/**
+ * Toggles a Zenith variant as the active site color scheme.
+ * Re-clicking the currently active variant restores the default primary Rokushō scheme.
+ */
+export function toggleZenithSiteScheme(currentSchemeId: string, clickedVariantId: string): string {
+  return currentSchemeId === clickedVariantId ? 'rokusho' : clickedVariantId;
+}
+
+/**
+ * Returns a high-contrast foreground color (#071311 or #F7FAF9) for a given hex accent
+ * using WCAG relative luminance so live theme previews never lose text legibility.
+ */
+export function computeAccentInk(hex: string): '#071311' | '#F7FAF9' {
+  const clean = hex.replace('#', '').trim();
+  if (clean.length !== 6) return '#F7FAF9';
+  const r = Number.parseInt(clean.slice(0, 2), 16) / 255;
+  const g = Number.parseInt(clean.slice(2, 4), 16) / 255;
+  const b = Number.parseInt(clean.slice(4, 6), 16) / 255;
+  const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const lum = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  return lum > 0.34 ? '#071311' : '#F7FAF9';
+}
+

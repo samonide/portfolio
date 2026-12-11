@@ -177,7 +177,7 @@ export function TimesenseSandbox({ variant, onSelectVariant }: TimesenseSandboxP
                 onClick={() => handleSelectPreset(preset.id)}
                 className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                   active
-                    ? 'border-[var(--vermilion)] bg-[var(--vermilion)] text-[#FAF7F1]'
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                     : 'border-[var(--line-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--line-strong)] hover:text-[var(--ink-primary)]'
                 }`}
               >

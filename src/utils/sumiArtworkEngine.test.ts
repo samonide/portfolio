@@ -76,3 +76,60 @@ test('isMobileViewportWidth strictly isolates mobile (<768px) from desktop (>=76
   assert.equal(isMobileViewportWidth(1440), false);
 });
 
+test('stepRain advances drops and produces bounded lake splashes', async () => {
+  const { createInitialRain, stepRain } = await import('./sumiArtworkEngine');
+  let drops = createInitialRain(30, 0.635);
+  let totalSplashes = 0;
+  for (let i = 0; i < 40; i++) {
+    const res = stepRain(drops, 0.04, 0.635);
+    drops = res.drops;
+    totalSplashes += res.splashes.length;
+    for (const sp of res.splashes) {
+      assert.ok(sp.y >= 0.635 && sp.y <= 0.96);
+    }
+  }
+  assert.ok(totalSplashes > 0, 'raindrops hitting the lake should trigger splashes');
+});
+
+test('createInitialKoi spawns 6 distinct Zenith/Rokusho koi and findKoiAtPoint detects double-clicks', async () => {
+  const { createInitialKoi, findKoiAtPoint } = await import('./sumiArtworkEngine');
+  const koiList = createInitialKoi();
+  assert.equal(koiList.length, 6);
+  const schemes = new Set(koiList.map((k) => k.schemeId));
+  assert.equal(schemes.size, 6);
+
+  const roseKoi = koiList.find((k) => k.schemeId === 'rose');
+  assert.ok(roseKoi);
+  const hit = findKoiAtPoint(koiList, roseKoi.x, roseKoi.y, 0.085);
+  assert.equal(hit?.schemeId, 'rose');
+
+  const miss = findKoiAtPoint(koiList, 0.5, 0.1, 0.085);
+  assert.equal(miss, null);
+});
+
+test('stepSkyInkStrokes decays wet strokes and prunes dissolved trails', async () => {
+  const { stepSkyInkStrokes } = await import('./sumiArtworkEngine');
+  let strokes = [
+    {
+      id: 1,
+      points: [
+        { x: 0.2, y: 0.2, width: 4, life: 1, accent: true },
+        { x: 0.3, y: 0.22, width: 3.5, life: 1, accent: true },
+      ],
+    },
+  ];
+  for (let i = 0; i < 100; i++) {
+    strokes = stepSkyInkStrokes(strokes, 0.05);
+  }
+  assert.equal(strokes.length, 0);
+});
+
+test('getHirajoshiFrequency maps normalized X monotonically across the pentatonic scale', async () => {
+  const { getHirajoshiFrequency } = await import('./zenAudio');
+  const low = getHirajoshiFrequency(0);
+  const mid = getHirajoshiFrequency(0.5);
+  const high = getHirajoshiFrequency(1);
+  assert.ok(low < mid && mid < high);
+});
+
+

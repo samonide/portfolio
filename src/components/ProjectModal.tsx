@@ -149,7 +149,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   >
                     {copied ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-[#E53E30]" />
+                        <Check className="h-3.5 w-3.5 text-[#2DD4B5]" />
                         <span>Copied</span>
                       </>
                     ) : (
@@ -181,7 +181,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[var(--ink-primary)] px-4 py-2 text-xs font-semibold text-[var(--bg-canvas)] whitespace-nowrap transition-colors hover:bg-[var(--vermilion)] hover:text-[#FAF7F1]"
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[var(--ink-primary)] px-4 py-2 text-xs font-semibold text-[var(--bg-canvas)] whitespace-nowrap transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
                   >
                     <Github className="h-3.5 w-3.5" aria-hidden="true" />
                     View on GitHub
