@@ -1,4 +1,4 @@
-export type ProjectCategory = 'All' | 'Neovim & CLI' | 'Color & UI';
+export type ProjectCategory = 'All' | 'Neovim & CLI' | '3D & Web' | 'Color & UI';
 
 export interface ProjectItem {
   id: string;
@@ -83,8 +83,8 @@ export const PROFILE = {
   githubHandle: 'samonide',
   discordHandle: 'samonide',
   metrics: [
-    { kanji: '書', value: '28', label: 'Public repositories on GitHub' },
-    { kanji: '墨', value: '1.49M+', label: 'Lines of code committed' },
+    { kanji: '書', value: '31', label: 'Public repositories on GitHub' },
+    { kanji: '墨', value: '1.84M+', label: 'Lines of code committed' },
     { kanji: '技', value: '25+', label: 'Languages in runner.nvim' },
     { kanji: '彩', value: '8', label: 'Published Zenith color variants' },
   ],
@@ -212,6 +212,68 @@ export const PROJECTS: ProjectItem[] = [
     snippetLabel: 'VS Code Quick Open',
     snippetCode: `ext install TheSamonide.zenith-theme`,
     stack: ['VS Code Theme', 'Color Science', '8 Variants', 'Marketplace'],
+  },
+  {
+    id: 'gitterra',
+    indexKanji: '五',
+    title: 'GitTerra',
+    repoName: 'GitTerra',
+    tagline: 'Turn any public GitHub repository into a rotatable 3D isometric brutalist city diorama.',
+    description:
+      'A 100% client-side architectural code visualizer built with React, TypeScript, and Three.js. Top-level folders become raised city districts separated by avenues, files become procedural language-typed towers, and co-edited modules link via elevated transit arcs.',
+    category: '3D & Web',
+    language: 'TypeScript',
+    year: '2026',
+    stars: 0,
+    featured: true,
+    bentoSpan: 'standard',
+    imagePath: '/images/gitterra.jpg',
+    imageAlt: 'GitTerra 3D isometric brutalist city diorama in Obsidian mode with glowing co-edit transit arcs',
+    visualKind: 'photo',
+    githubUrl: 'https://github.com/samonide/GitTerra',
+    liveUrl: 'https://samonide.github.io/GitTerra/',
+    architectureSummary:
+      'Single-call GitHub tree ingestion paired with a deterministic squarified treemap layout, procedural Three.js building typologies per language, commit timeline scrubbing, and 4K Swiss drafting poster export.',
+    highlights: [
+      'Four instant visual modes — Obsidian, Gallery, Blueprint, and Swiss Risograph — with adaptive frosted-glass HUD.',
+      'Maps TypeScript, Rust/C++, CSS, Python/Go, and docs into distinct procedural architectural forms.',
+      'Includes co-edit catenary transit arcs, commit history scrubber, and 3840×2160 4K poster export.',
+    ],
+    snippetLabel: 'Run locally',
+    snippetCode: `git clone https://github.com/samonide/GitTerra.git
+cd GitTerra && npm install && npm run dev`,
+    stack: ['Three.js', 'React 19', 'TypeScript', 'GitHub API', 'Tailwind CSS'],
+  },
+  {
+    id: 'noksha',
+    indexKanji: '六',
+    title: 'Noksha',
+    repoName: 'Noksha',
+    tagline: 'Living 3D transport & traffic simulation of Bangladesh with Dhaka MRT, rail, and rivers.',
+    description:
+      'An interactive 60fps 3D digital twin built with deck.gl and MapLibre GL, simulating Dhaka MRT Line 6, nationwide Bangladesh Railway corridors, inland river launches, 24-hour rush-hour traffic physics, and OSRM trip comparisons.',
+    category: '3D & Web',
+    language: 'TypeScript',
+    year: '2026',
+    stars: 0,
+    featured: true,
+    bentoSpan: 'standard',
+    imagePath: '/images/noksha.jpg',
+    imageAlt: 'Noksha 3D transport simulation of Dhaka in Obsidian Night showing MRT Line 6 and extruded buildings',
+    visualKind: 'photo',
+    githubUrl: 'https://github.com/samonide/Noksha',
+    liveUrl: 'https://samonide.github.io/Noksha/',
+    architectureSummary:
+      'Combines real-world OpenFreeMap/OSM geometry with scheduled MRT & intercity railway timetable engines, modeled 24-hour BST congestion curves, chase-cam train telemetry, and 4K framed poster capture.',
+    highlights: [
+      'Simulates Dhaka MRT Line 6, 2033 full metro master plan, intercity trains, and nationwide highways & river launches.',
+      '24-hour BST traffic physics scrubber with rush-hour bottleneck modeling and OSRM road vs. MRT trip simulator.',
+      'Obsidian, Daylight, and Tactical Blueprint modes with monsoon rain atmosphere and 4K PNG snapshot export.',
+    ],
+    snippetLabel: 'Run locally',
+    snippetCode: `git clone https://github.com/samonide/Noksha.git
+cd Noksha && npm install && npm run dev`,
+    stack: ['deck.gl', 'MapLibre GL', 'React 19', 'TypeScript', 'OSRM'],
   },
 ];
 
@@ -407,6 +469,24 @@ int main() {
 ];
 
 export const ARCHIVE_REPOS: ArchiveRepo[] = [
+  {
+    name: 'GitTerra',
+    description: 'Turn any public GitHub repository into a rotatable 3D isometric brutalist city diorama',
+    language: 'TypeScript',
+    stars: 0,
+    updated: '2026-12-13',
+    url: 'https://github.com/samonide/GitTerra',
+    homepage: 'https://samonide.github.io/GitTerra/',
+  },
+  {
+    name: 'Noksha',
+    description: 'Living 3D transport & traffic simulation of Bangladesh with Dhaka MRT, rail & river launches',
+    language: 'TypeScript',
+    stars: 0,
+    updated: '2026-12-13',
+    url: 'https://github.com/samonide/Noksha',
+    homepage: 'https://samonide.github.io/Noksha/',
+  },
   {
     name: 'Subs',
     description: 'Offline-first subtitle generation, timing editor & burned-in MP4 exporter',

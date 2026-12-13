@@ -168,6 +168,17 @@ export function CommandPalette({
         },
       },
       {
+        id: 'nav-lab-gitterra',
+        group: 'Interactive Lab',
+        label: 'Launch GitTerra 3D Repository City',
+        meta: 'Three.js 3D',
+        run: () => {
+          onJumpLab('gitterra');
+          onClose();
+          document.getElementById('lab')?.scrollIntoView({ behavior: 'smooth' });
+        },
+      },
+      {
         id: 'nav-lab-timesense',
         group: 'Interactive Lab',
         label: 'Launch Timesense.nvim Complexity Analyzer',

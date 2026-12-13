@@ -11,10 +11,17 @@ import {
 } from './portfolioLogic';
 
 test('filterProjects returns all items for All and narrows strictly by category', () => {
-  assert.equal(filterProjects(PROJECTS, 'All').length, PROJECTS.length);
+  assert.equal(filterProjects(PROJECTS, 'All').length, 6);
   const neovim = filterProjects(PROJECTS, 'Neovim & CLI');
   assert.ok(neovim.length >= 3);
   assert.ok(neovim.every((p) => p.category === 'Neovim & CLI'));
+
+  const web3d = filterProjects(PROJECTS, '3D & Web');
+  assert.equal(web3d.length, 2);
+  assert.deepEqual(
+    web3d.map((p) => p.id),
+    ['gitterra', 'noksha'],
+  );
 });
 
 test('filterArchiveRepos filters by language and search keyword', () => {

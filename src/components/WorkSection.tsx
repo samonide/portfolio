@@ -15,7 +15,7 @@ interface WorkSectionProps {
   onSelectProject: (project: ProjectItem) => void;
 }
 
-const CATEGORIES: ProjectCategory[] = ['All', 'Neovim & CLI', 'Color & UI'];
+const CATEGORIES: ProjectCategory[] = ['All', 'Neovim & CLI', '3D & Web', 'Color & UI'];
 
 function ProjectVisualPreview({ project }: { project: ProjectItem }) {
   const [imgError, setImgError] = useState(false);
@@ -170,11 +170,11 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
           </a>
         </div>
 
-        {/* Compact 2x2 3D Tilt Grid */}
+        {/* Compact 3x2 3D Tilt Grid */}
         <motion.div
           layout
           data-testid="projects-bento-grid"
-          className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2"
+          className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
         >
           <AnimatePresence mode="popLayout">
             {visibleProjects.map((project, index) => (

@@ -3,9 +3,10 @@ import type { ZenithVariant } from '../data/samonideData';
 import { TimesenseSandbox } from './lab/TimesenseSandbox';
 import { ZenithStudioSandbox } from './lab/ZenithStudioSandbox';
 import { TypingSpeedSandbox } from './lab/TypingSpeedSandbox';
+import { GitTerraSandbox } from './lab/GitTerraSandbox';
 import { ZenBrushRule, ZenSectionBackdrop } from './ZenSectionBackdrop';
 
-export type LabTab = 'timesense' | 'zenith' | 'typing';
+export type LabTab = 'timesense' | 'zenith' | 'gitterra' | 'typing';
 
 interface InteractiveLabProps {
   activeTab: LabTab;
@@ -26,6 +27,7 @@ export function InteractiveLab({
 }: InteractiveLabProps) {
   const tabs: { id: LabTab; label: string }[] = [
     { id: 'zenith', label: 'Zenith Studio' },
+    { id: 'gitterra', label: 'GitTerra 3D' },
     { id: 'timesense', label: 'Timesense.nvim' },
     { id: 'typing', label: 'Typing Speed' },
   ];
@@ -113,6 +115,7 @@ export function InteractiveLab({
                   onSelectVariant={onSelectZenithVariant}
                 />
               )}
+              {activeTab === 'gitterra' && <GitTerraSandbox />}
               {activeTab === 'typing' && (
                 <TypingSpeedSandbox onTriggerCyberpunk={onTriggerCyberpunk} />
               )}

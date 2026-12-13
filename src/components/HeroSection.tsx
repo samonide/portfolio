@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowDownRight, Command, Terminal } from 'lucide-react';
 import { PROFILE } from '../data/samonideData';
 import type { KoiSchemeId } from '../utils/sumiArtworkEngine';
+import { useGitHubMetrics } from '../utils/githubStats';
 import { HankoSeal } from './HankoSeal';
 import { LivingSumiArtwork } from './LivingSumiArtwork';
 import { SumiCanvas } from './SumiCanvas';
@@ -25,6 +26,8 @@ const HEADLINE_LINES = [
 
 const MARQUEE_ITEMS = [
   { jp: '清掃', en: 'Cyber janitor' },
+  { jp: '都市', en: 'GitTerra 3D' },
+  { jp: '地図', en: 'Noksha' },
   { jp: '作品', en: 'runner.nvim' },
   { jp: '解析', en: 'timesense.nvim' },
   { jp: '映像', en: 'vyn CLI' },
@@ -47,7 +50,7 @@ export function HeroSection({
     offset: ['start start', 'end start'],
   });
   const artworkParallaxY = useTransform(scrollYProgress, [0, 1], [0, 26]);
-
+  const metrics = useGitHubMetrics();
   return (
     <section
       id="top"
@@ -187,7 +190,7 @@ export function HeroSection({
 
         {/* Animated Full-Width Quantitative Strip Below Hero Split */}
         <div className="mt-8 grid grid-cols-2 gap-4 border-t border-[var(--line-hairline)] pt-6 sm:mt-12 sm:gap-8 sm:pt-8 lg:grid-cols-4">
-          {PROFILE.metrics.map((metric, idx) => (
+          {metrics.map((metric, idx) => (
             <motion.div
               key={metric.label}
               initial={{ opacity: 0, y: 14 }}
