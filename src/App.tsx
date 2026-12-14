@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState, type MouseEvent } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ArrowUp, Moon, Sun } from 'lucide-react';
@@ -6,10 +6,11 @@ import { ZENITH_VARIANTS, type ProjectItem, type ZenithVariant } from './data/sa
 import { hexWithAlpha, type KoiSchemeId } from './utils/sumiArtworkEngine';
 import { computeAccentInk, toggleZenithSiteScheme } from './utils/portfolioLogic';
 import { shouldApplySiteAccentOnVariantSelect } from './utils/mobileZen';
-import { playMatrixBreach } from './utils/zenAudio';
+import { playEnsoBell, playMatrixBreach } from './utils/zenAudio';
 import { CommandPalette } from './components/CommandPalette';
 import { ConnectSection } from './components/ConnectSection';
 import { CraftAndArchiveSection } from './components/CraftAndArchiveSection';
+import { DarknessLantern } from './components/DarknessLantern';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { InteractiveLab, type LabTab } from './components/InteractiveLab';
@@ -57,6 +58,16 @@ export default function App() {
   const [matrixMode, setMatrixMode] = useState(false);
   const [breachState, setBreachState] = useState<{ id: number; entering: boolean } | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [lanternMode, setLanternMode] = useState(false);
+  const exitLanternMode = useCallback(() => setLanternMode(false), []);
+
+  useEffect(() => {
+    console.info(
+      '%c闇に沈む%c  The motto is not just decoration. Click it like you mean it, three times.',
+      'color:#2dd4b5;font-size:14px;font-weight:700',
+      'color:inherit',
+    );
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -259,6 +270,11 @@ export default function App() {
     setBreachState({ id: Date.now(), entering });
   };
 
+  const toggleLanternMode = () => {
+    if (!lanternMode) playEnsoBell(soundEnabled);
+    setLanternMode(!lanternMode);
+  };
+
   const scrollToConnect = () => {
     document.getElementById('connect')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -318,6 +334,11 @@ export default function App() {
           />
         )}
 
+        {/* 闇に沈む lantern easter egg (triple-click the hero motto) */}
+        <AnimatePresence>
+          {lanternMode && <DarknessLantern onExit={exitLanternMode} />}
+        </AnimatePresence>
+
         {/* Fallback Ink-Wash Radial Sweep Overlay when View Transitions API is unavailable */}
         <AnimatePresence>
           {!isMobile && inkWashKey > 0 && (
@@ -360,6 +381,7 @@ export default function App() {
               setPaletteInitialQuery('');
               setPaletteOpen(true);
             }}
+            onSinkIntoDarkness={toggleLanternMode}
           />
           <WorkSection onSelectProject={setSelectedProject} />
           <InteractiveLab

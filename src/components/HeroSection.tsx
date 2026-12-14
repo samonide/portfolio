@@ -4,6 +4,7 @@ import { ArrowDownRight, Command, Terminal } from 'lucide-react';
 import { PROFILE } from '../data/samonideData';
 import type { KoiSchemeId } from '../utils/sumiArtworkEngine';
 import { useGitHubMetrics } from '../utils/githubStats';
+import { registerTap } from '../utils/darknessEgg';
 import { HankoSeal } from './HankoSeal';
 import { LivingSumiArtwork } from './LivingSumiArtwork';
 import { SumiCanvas } from './SumiCanvas';
@@ -16,6 +17,7 @@ interface HeroSectionProps {
   onToggleSound: () => void;
   onSelectKoiScheme: (schemeId: KoiSchemeId, origin: { x: number; y: number }) => void;
   onOpenCommandPalette: () => void;
+  onSinkIntoDarkness: () => void;
 }
 
 const HEADLINE_LINES = [
@@ -43,8 +45,15 @@ export function HeroSection({
   onToggleSound,
   onSelectKoiScheme,
   onOpenCommandPalette,
+  onSinkIntoDarkness,
 }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const mottoTapsRef = useRef<number[]>([]);
+  const handleMottoTap = () => {
+    const next = registerTap(mottoTapsRef.current, Date.now());
+    mottoTapsRef.current = next.taps;
+    if (next.triggered) onSinkIntoDarkness();
+  };
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
@@ -67,7 +76,11 @@ export function HeroSection({
             <span aria-hidden="true">·</span>
             <span>{PROFILE.location}</span>
             <span aria-hidden="true">·</span>
-            <span className="font-jp font-semibold text-[var(--accent)]">
+            {/* Easter egg: triple-click the motto to literally sink into the darkness */}
+            <span
+              onClick={handleMottoTap}
+              className="font-jp font-semibold text-[var(--accent)] select-none"
+            >
               {PROFILE.mottoCalligraphy}
             </span>
           </div>
